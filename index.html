@@ -1,0 +1,2507 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Formulir Permintaan dan Pemberian Cuti - RSUD Cengkareng</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            medblue: {
+              50: '#f0f7ff',
+              100: '#e0effe',
+              200: '#bae0fd',
+              500: '#0284c7',
+              600: '#0369a1',
+              700: '#0c4a6e',
+              800: '#082f49',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Aturan @page dinamis untuk ukuran kertas A4 / F4 -->
+  <style id="dynamic-page-style">
+    @page { size: 210mm 297mm; margin: 0; }
+  </style>
+
+  <!-- Styling Layout Responsif, Scroll Mobile/Desktop & Cetak 1:1 WYSIWYG -->
+  <style>
+    @media (max-width: 1023.98px) {
+      html {
+        height: auto;
+        min-height: 100%;
+        overflow-y: auto;
+        overflow-x: clip;
+        -webkit-overflow-scrolling: touch;
+      }
+      body {
+        height: auto !important;
+        min-height: 100%;
+        overflow-y: visible !important;
+        overflow-x: clip;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      html, body {
+        height: 100%;
+        overflow: hidden;
+      }
+    }
+
+    .touch-scroll {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+    }
+
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #f1f5f9; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    .paper-sheet {
+      background: #ffffff;
+      color: #000000;
+      font-family: Arial, Helvetica, sans-serif;
+      box-sizing: border-box;
+      position: relative;
+      transform-origin: top center;
+      overflow: hidden;
+    }
+
+    .paper-sheet.size-a4 {
+      width: 210mm;
+      height: 297mm;
+      padding: 20mm 20mm 25mm 30mm;
+      font-size: 8.5pt;
+      line-height: 1.15;
+    }
+
+    .paper-sheet.size-f4 {
+      width: 215mm;
+      height: 330mm;
+      padding: 20mm 20mm 25mm 30mm;
+      font-size: 9.2pt;
+      line-height: 1.2;
+    }
+
+    .doc-catatan-label { font-size: 7.4pt; line-height: 1.15; letter-spacing: -0.1px; }
+    .paper-sheet.size-f4 .doc-catatan-label { font-size: 8.1pt; line-height: 1.2; letter-spacing: -0.05px; }
+
+    #sheet-content-box {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      outline: 1px dashed rgba(14, 165, 233, 0.22);
+      outline-offset: 1px;
+    }
+
+    #sheet-content { width: 100%; transform-origin: top left; }
+
+    .doc-table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 2.5px; }
+    .paper-sheet.size-f4 .doc-table { margin-bottom: 4px; }
+
+    .doc-table th, .doc-table td {
+      border: 1px solid #000000;
+      padding: 1.3px 4px;
+      vertical-align: top;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    .paper-sheet.size-f4 .doc-table th, .paper-sheet.size-f4 .doc-table td { padding: 2.2px 5px; }
+
+    .doc-section-header { font-weight: 700; background-color: #ffffff; text-align: left; letter-spacing: 0.1px; }
+    .doc-check-cell {
+      text-align: center;
+      vertical-align: middle !important;
+      font-weight: 700;
+      font-size: 10pt;
+      line-height: 1;
+      font-family: 'Segoe UI Symbol', 'DejaVu Sans', Arial, sans-serif;
+    }
+    .doc-note-cell { text-align: center; vertical-align: middle !important; font-weight: 400; font-size: 7.2pt; line-height: 1.1; }
+    .doc-check-placeholder { color: #cbd5e1; font-size: 7.4pt; font-weight: 400; font-family: Arial, Helvetica, sans-serif; }
+
+    .sig-space-pemohon { height: 46px; }
+    .paper-sheet.size-f4 .sig-space-pemohon { height: 62px; }
+    .sig-space-pejabat { height: 44px; }
+    .paper-sheet.size-f4 .sig-space-pejabat { height: 58px; }
+
+    .approval-header-row td { vertical-align: middle !important; }
+    .approval-box-row td { height: 42px; vertical-align: middle !important; }
+    .paper-sheet.size-f4 .approval-box-row td { height: 56px; }
+
+    .doc-alamat-cell { text-align: center; vertical-align: middle !important; padding: 4px 6px !important; }
+    .alasan-box { min-height: 18px; }
+    .paper-sheet.size-f4 .alasan-box { min-height: 26px; }
+
+    .multiline-text { white-space: pre-wrap; }
+    .preview-placeholder { color: #94a3b8; font-style: italic; }
+
+    .doc-footnotes { font-size: 6.6pt; line-height: 1.13; margin-top: 2px; }
+    .paper-sheet.size-f4 .doc-footnotes { font-size: 7.3pt; line-height: 1.18; margin-top: 4px; }
+
+    .footnote-table { width: 100%; border-collapse: collapse; }
+    .footnote-table td { border: none; padding: 0 2px 0.5px 0; vertical-align: top; }
+
+    .doc-strike { text-decoration: line-through; text-decoration-thickness: 1.2px; }
+
+    @keyframes slideInUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-enter { animation: slideInUp 0.22s ease-out forwards; }
+
+    @media print {
+      html, body {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print { display: none !important; }
+      #main-workspace, #preview-panel, #preview-stage, #scale-wrapper {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        transform: none !important;
+        box-shadow: none !important;
+      }
+      #printable-sheet {
+        display: block !important;
+        font-family: Arial, Helvetica, sans-serif !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        outline: none !important;
+        transform: none !important;
+        zoom: 1 !important;
+        overflow: hidden !important;
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+      #printable-sheet.size-a4 { width: 100% !important; max-width: 210mm !important; height: 296mm !important; padding: 20mm 20mm 24mm 30mm !important; }
+      #printable-sheet.size-f4 { width: 100% !important; max-width: 215mm !important; height: 329mm !important; padding: 20mm 20mm 24mm 30mm !important; }
+      #sheet-content-box { outline: none !important; width: 100% !important; height: 100% !important; }
+      .preview-placeholder, .doc-check-placeholder { visibility: hidden !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen lg:h-full flex flex-col lg:overflow-hidden">
+
+  <!-- HEADER BAR ATAS -->
+  <header class="no-print bg-gradient-to-r from-medblue-800 via-medblue-700 to-slate-800 text-white shadow-md z-20 shrink-0">
+    <div class="max-w-full mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 sm:w-6 sm:h-6 text-sky-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-3-3v6m-6 6h12a2 2 0 002-2V7.414a2 2 0 00-.586-1.414l-3.414-3.414A2 2 0 0014.586 2H6a2 2 0 00-2 2v16a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight leading-tight truncate">Formulir Cuti — RSUD Cengkareng</h1>
+          <p class="text-[11px] sm:text-xs text-sky-200/90 truncate">Sinkronisasi 2 Arah Google Sheets &amp; Generator Dokumen (A4 / F4)</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <div class="flex items-center bg-slate-900/40 border border-white/15 rounded-xl p-0.5 text-xs">
+          <button type="button" id="btn-paper-a4" onclick="setPaperSize('a4')" class="px-2.5 py-1.5 rounded-lg font-medium transition bg-white text-medblue-800 shadow-sm">A4</button>
+          <button type="button" id="btn-paper-f4" onclick="setPaperSize('f4')" class="px-2.5 py-1.5 rounded-lg font-medium transition text-sky-100 hover:text-white">F4 Folio</button>
+        </div>
+
+        <button type="button" onclick="fillSampleData()" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/20 border border-white/15 text-sky-50 transition active:scale-95" title="Isi contoh data">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+          <span class="hidden sm:inline">Isi Contoh</span>
+        </button>
+
+        <button type="button" id="btn-header-save-profile" onclick="saveEmployeeProfile()" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-300/40 text-emerald-50 transition active:scale-95" title="Simpan ke Spreadsheet">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" /></svg>
+          <span class="hidden md:inline">Simpan ke Sheet</span>
+          <span class="md:hidden">Simpan</span>
+        </button>
+
+        <button type="button" onclick="openResetModal()" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium bg-rose-500/15 hover:bg-rose-500/30 border border-rose-300/25 text-rose-100 transition active:scale-95" title="Reset formulir">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+          <span class="hidden sm:inline">Reset</span>
+        </button>
+
+        <button type="button" onclick="printDocument()" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-sky-500 hover:bg-sky-400 text-white shadow-md transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
+          <span>Cetak / Simpan PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TAB SWITCHER MOBILE -->
+  <nav id="mobile-tab-bar" class="no-print lg:hidden sticky top-0 z-30 grid grid-cols-2 border-t border-white/10 bg-medblue-800/95 backdrop-blur-sm shadow-md shrink-0">
+    <button type="button" id="tab-btn-form" onclick="switchMobileTab('form', true)" class="py-2.5 text-xs font-semibold flex items-center justify-center gap-1.5 border-b-2 border-sky-400 text-white bg-white/10">Isi Formulir</button>
+    <button type="button" id="tab-btn-preview" onclick="switchMobileTab('preview', true)" class="py-2.5 text-xs font-semibold flex items-center justify-center gap-1.5 border-b-2 border-transparent text-sky-200 hover:text-white">Preview Dokumen</button>
+  </nav>
+
+  <!-- WORKSPACE SPLIT-SCREEN -->
+  <main id="main-workspace" class="flex-1 flex flex-col lg:flex-row lg:overflow-hidden lg:min-h-0">
+
+    <!-- PANEL KIRI: FORMULIR ISIAN -->
+    <section id="form-panel" class="no-print relative w-full flex-1 lg:flex-none lg:w-[445px] xl:w-[485px] lg:h-full lg:min-h-0 bg-slate-50 border-r border-slate-200 lg:overflow-y-auto custom-scroll touch-scroll p-4 sm:p-5 pb-20 lg:pb-8 space-y-4 lg:shrink-0">
+
+      <!-- KARTU DATABASE PEGAWAI CLOUD (SINKRON 2 ARAH) -->
+      <div class="bg-emerald-50/90 rounded-2xl border border-emerald-200 shadow-sm p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 relative">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" /></svg>
+              <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-400 border border-white absolute -top-0.5 -right-0.5"></span>
+            </span>
+            <div class="min-w-0">
+              <h2 class="text-xs font-bold text-emerald-950 truncate">Database Pegawai (Sinkron 2 Arah)</h2>
+              <p id="cloud-sync-status" class="text-[10px] font-medium text-emerald-700 truncate">Menghubungkan ke Google Sheets...</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" id="btn-refresh-cloud" onclick="refreshCloudDatabase(false)" class="p-1.5 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-200 text-emerald-700 transition active:scale-95" title="Sinkronkan sekarang">
+              <svg id="icon-refresh-cloud" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+            </button>
+            <button type="button" id="btn-share-autoconnect" onclick="copyAutoConnectLink()" class="hidden p-1.5 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-200 text-emerald-700 transition active:scale-95" title="Salin Link Auto-Connect untuk perangkat lain">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
+            </button>
+            <button type="button" onclick="openApiConfigModal()" class="p-1.5 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-200 text-emerald-700 transition active:scale-95" title="Pengaturan Koneksi Semua Perangkat">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+            </button>
+            <a id="link-open-sheet" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-200 text-[10px] font-semibold text-emerald-800 transition">
+              <span>Buka Sheet</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Banner jika URL API belum diisi -->
+        <div id="api-setup-banner" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-2.5 flex items-center justify-between gap-2">
+          <div class="text-[11px] text-amber-950 leading-tight">
+            <strong>Belum terhubung ke Spreadsheet.</strong> Atur URL Google Apps Script 1x agar sinkron 2 arah aktif.
+          </div>
+          <button type="button" onclick="openApiConfigModal()" class="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-semibold shrink-0">Hubungkan</button>
+        </div>
+
+        <!-- Banner Info jika koneksi baru tersimpan di perangkat ini saja (belum permanen di GitHub/Vercel) -->
+        <div id="device-only-banner" class="hidden bg-sky-50 border border-sky-200 rounded-xl p-2 flex items-center justify-between gap-2">
+          <div class="text-[10.5px] text-sky-900 leading-tight">
+            <strong>Tips Multi-Perangkat:</strong> Agar perangkat lain otomatis terhubung tanpa input ulang, klik tombol di kanan.
+          </div>
+          <button type="button" onclick="openApiConfigModal()" class="px-2 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[10.5px] font-semibold shrink-0">Jadikan Permanen</button>
+        </div>
+
+        <!-- Baris Kontrol Auto-Sync 2 Arah -->
+        <div class="flex items-center justify-between gap-2 bg-white/85 rounded-xl border border-emerald-200/80 px-2.5 py-1.5">
+          <label class="flex items-center gap-2 cursor-pointer select-none">
+            <input type="checkbox" id="inp-auto-sync-toggle" checked class="w-3.5 h-3.5 rounded text-emerald-600 focus:ring-emerald-500" />
+            <span class="text-[11px] font-semibold text-emerald-950">Auto-Sync 2 Arah (App ↔ Sheet)</span>
+          </label>
+          <span id="last-sync-time" class="text-[10px] font-mono text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200/70">--:--:--</span>
+        </div>
+
+        <div class="relative">
+          <input type="text" id="inp-search-profile" placeholder="Ketik nama / NIP / unit untuk cari cepat..." class="w-full rounded-xl border border-emerald-300/90 bg-white pl-8 pr-7 py-1.5 text-xs text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <svg class="w-3.5 h-3.5 text-emerald-600 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+          <button type="button" id="btn-clear-search" onclick="clearProfileSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold">&times;</button>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <select id="select-saved-profile" onchange="handleProfileSelect(this.value)" class="flex-1 min-w-0 rounded-xl border border-emerald-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="">Memuat daftar pegawai...</option>
+          </select>
+          <button type="button" id="btn-card-save-profile" onclick="saveEmployeeProfile()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition active:scale-95 shrink-0">Simpan</button>
+          <button type="button" id="btn-delete-profile" onclick="deleteSelectedProfile()" class="hidden px-2.5 py-2 rounded-xl bg-white hover:bg-rose-50 border border-rose-200 text-rose-600 text-xs font-semibold transition shrink-0">Hapus</button>
+        </div>
+
+        <div id="local-migration-banner" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-2 flex items-center justify-between gap-2">
+          <span id="local-migration-text" class="text-[11px] text-amber-900 leading-tight">Ditemukan profil lokal di browser ini.</span>
+          <button type="button" onclick="migrateLocalProfilesToCloud()" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-semibold shrink-0">Upload ke Sheet</button>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-0.5">
+          <p id="profile-helper-text" class="text-[11px] text-emerald-900/80 leading-snug">Isi di aplikasi otomatis masuk Sheet; edit di Sheet otomatis tampil di sini.</p>
+          <span id="profile-count-badge" class="px-2 py-0.5 rounded-full bg-white border border-emerald-200 text-[10px] font-semibold text-emerald-700 shrink-0">0 pegawai</span>
+        </div>
+      </div>
+
+      <!-- KARTU 0: INFO SURAT -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 space-y-3">
+        <div class="flex items-center gap-2 border-b border-slate-100 pb-2">
+          <span class="w-6 h-6 rounded-lg bg-medblue-50 text-medblue-600 flex items-center justify-center text-xs font-bold">#</span>
+          <h2 class="text-sm font-bold text-slate-800">Informasi Surat</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="inp-tanggal-permohonan" class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Permohonan</label>
+            <input type="date" id="inp-tanggal-permohonan" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-medblue-500" />
+          </div>
+          <div>
+            <label for="inp-nomor-surat" class="block text-xs font-semibold text-slate-600 mb-1">Nomor Surat <span class="font-normal text-slate-400">(Opsional)</span></label>
+            <input type="text" id="inp-nomor-surat" placeholder="Contoh: 123/CUTI/XI/2026" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-medblue-500" />
+          </div>
+        </div>
+      </div>
+
+      <!-- KARTU I: DATA PEGAWAI -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-medblue-50 text-medblue-600 flex items-center justify-center text-xs font-bold">I</span>
+            <h2 class="text-sm font-bold text-slate-800">Data Pegawai</h2>
+          </div>
+          <span class="text-[11px] text-emerald-600 font-medium">Auto-Sync Sheet</span>
+        </div>
+
+        <div>
+          <label for="inp-nama" class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap (beserta gelar jika ada)</label>
+          <input type="text" id="inp-nama" placeholder="Contoh: Ns. Budi Santoso, S.Kep" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-medblue-500" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="inp-id-mode" class="block text-xs font-semibold text-slate-600 mb-1">Format Label ID</label>
+            <select id="inp-id-mode" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-medblue-500">
+              <option value="nip_nik">Tabel NIP / TTD NIK (Default)</option>
+              <option value="nip_both">NIP (Keduanya)</option>
+              <option value="nik_both">NIK (Keduanya)</option>
+            </select>
+          </div>
+          <div>
+            <label for="inp-nip" class="block text-xs font-semibold text-slate-600 mb-1">Nomor NIP / NIK</label>
+            <input type="text" id="inp-nip" placeholder="Contoh: 198904152015031002" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-medblue-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="inp-jabatan" class="block text-xs font-semibold text-slate-600 mb-1">Jabatan</label>
+            <input type="text" id="inp-jabatan" placeholder="Contoh: Perawat Pelaksana" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-medblue-500" />
+          </div>
+          <div>
+            <label for="inp-masa-kerja" class="block text-xs font-semibold text-slate-600 mb-1">Masa Kerja</label>
+            <input type="text" id="inp-masa-kerja" placeholder="Contoh: 5 Tahun 2 Bulan" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-medblue-500" />
+          </div>
+        </div>
+
+        <div>
+          <label for="inp-unit-kerja" class="block text-xs font-semibold text-slate-600 mb-1">Unit Kerja</label>
+          <input type="text" id="inp-unit-kerja" placeholder="Contoh: IGD / Instalasi Keperawatan" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-medblue-500" />
+        </div>
+      </div>
+
+      <!-- KARTU II: JENIS CUTI YANG DIAMBIL -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 space-y-3">
+        <div class="flex items-center gap-2 border-b border-slate-100 pb-2">
+          <span class="w-6 h-6 rounded-lg bg-medblue-50 text-medblue-600 flex items-center justify-center text-xs font-bold">II</span>
+          <h2 class="text-sm font-bold text-slate-800">Jenis Cuti yang Diambil</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="jenis-cuti-group"></div>
+
+        <div id="sub-cuti-tahunan-box" class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 space-y-1.5">
+          <label class="block text-xs font-semibold text-slate-600">Rincian Opsi 1 <span class="font-normal text-slate-400">(otomatis coret di Bagian II &amp; V)</span></label>
+          <div class="grid grid-cols-3 gap-1.5 bg-slate-200/70 p-1 rounded-xl">
+            <label class="relative block cursor-pointer">
+              <input type="radio" name="cuti_tahunan_sub" value="tahunan" checked class="peer absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0" />
+              <div class="text-center py-1.5 px-1.5 rounded-lg text-[11px] font-semibold text-slate-600 peer-checked:bg-white peer-checked:text-medblue-700 peer-checked:shadow-sm">Cuti Tahunan</div>
+            </label>
+            <label class="relative block cursor-pointer">
+              <input type="radio" name="cuti_tahunan_sub" value="bersama" class="peer absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0" />
+              <div class="text-center py-1.5 px-1.5 rounded-lg text-[11px] font-semibold text-slate-600 peer-checked:bg-white peer-checked:text-medblue-700 peer-checked:shadow-sm">Cuti Bersama</div>
+            </label>
+            <label class="relative block cursor-pointer">
+              <input type="radio" name="cuti_tahunan_sub" value="both" class="peer absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0" />
+              <div class="text-center py-1.5 px-1.5 rounded-lg text-[11px] font-semibold text-slate-600 peer-checked:bg-white peer-checked:text-medblue-700 peer-checked:shadow-sm">Tanpa Coret</div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- KARTU III: ALASAN CUTI -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 space-y-3">
+        <div class="flex items-center gap-2 border-b border-slate-100 pb-2">
+          <span class="w-6 h-6 rounded-lg bg-medblue-50 text-medblue-600 flex items-center justify-center text-xs font-bold">III</span>
+          <h2 class="text-sm font-bold text-slate-800">Alasan Cuti</h2>
+        </div>
+        <textarea id="inp-alasan" rows="2" placeholder="Contoh: Keperluan keluarga dan silaturahmi ke kampung halaman" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-medblue-500 resize-y"></textarea>
+      </div>
+
+      <!-- KARTU IV: LAMANYA CUTI -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-medblue-50 text-medblue-600 flex items-center justify-center text-xs font-bold">IV</span>
+            <h2 class="text-sm font-bold text-slate-800">Lamanya Cuti</h2>
+          </div>
+          <span class="text-[11px] text-medblue-600 font-medium">Hitung otomatis</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <label class="relative block cursor-pointer">
+            <input type="radio" name="date_mode" value="range" checked class="peer absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0" />
+            <div class="text-center py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 peer-checked:bg-white peer-checked:text-medblue-700 peer-checked:shadow-sm">Berurutan (s.d.)</div>
+          </label>
+          <label class="relative block cursor-pointer">
+            <input type="radio" name="date_mode" value="multiple" class="peer absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0" />
+            <div class="text-center py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 peer-checked:bg-white peer-checked:text-medblue-700 peer-checked:shadow-sm">Tidak Berurutan</div>
+          </label>
+        </div>
+
+        <div id="date-range-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="inp-mulai" class="block text-xs font-semibold text-slate-600 mb-1">Mulai Tanggal</label>
+            <input type="date" id="inp-mulai" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-medblue-500" />
+          </div>
+          <div>
+            <label for="inp-selesai" class="block text-xs font-semibold text-slate-600 mb-1">Selesai Tanggal (s.d.)</label>
+            <input type="date" id="inp-selesai" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-medblue-500" />
+          </div>
+        </div>
+
+        <div id="date-multi-container" class="hidden space-y-2.5 bg-slate-50 border border-slate-200/80 rounded-xl p-3">
+          <div>
+            <label for="inp-multi-date-picker" class="block text-xs font-semibold text-slate-600 mb-1">Pilih Tanggal Cuti <span class="font-normal text-slate-400">(tambahkan satu per satu)</span></label>
+            <div class="flex items-center gap-2">
+              <input type="date" id="inp-multi-date-picker" class="flex-1 min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-medblue-500" />
+              <button type="button" onclick="addNonConsecutiveDate()" class="px-3.5 py-2 rounded-xl bg-medblue-600 hover:bg-medblue-700 text-white text-xs font-semibold shrink-0">+ Tambah</button>
+            </div>
+          </div>
+          <div id="multi-date-chips" class="flex flex-wrap gap-1.5 min-h-[28px] items-center"></div>
+          <div class="flex items-center justify-between pt-1 border-t border-slate-200/70">
+            <span id="multi-date-count" class="text-[11px] font-semibold text-medblue-700">Total: 0 hari dipilih</span>
+            <button type="button" id="btn-clear-multi-dates" onclick="clearNonConsecutiveDates()" class="hidden text-[11px] font-semibold text-rose-600 hover:underline">Hapus Semua</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 items-end">
+          <div>
+            <label for="inp-lama" class="block text-xs font-semibold text-slate-600 mb-1">Jumlah Lama Cuti</label>
+            <input type="number" min="1" id="inp-lama" placeholder="Contoh: 3" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-medblue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Satuan <span class="font-normal text-slate-400">(otomatis coret)</span></label>
+            <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+              <label class="relative block cursor-pointer">
+                <input type="radio" name="satuan_cuti" value="Hari" checked class="peer absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0" />
+                <div class="text-center py-1.5 rounded-lg text-xs font-semibold text-slate-600 peer-checked:bg-white peer-checked:text-medblue-700 peer-checked:shadow-sm">Hari</div>
+              </label>
+              <label class="relative block cursor-pointer">
+                <input type="radio" name="satuan_cuti" value="Bulan" class="peer absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0" />
+                <div class="text-center py-1.5 rounded-lg text-xs font-semibold text-slate-600 peer-checked:bg-white peer-checked:text-medblue-700 peer-checked:shadow-sm">Bulan</div>
+              </label>
+            </div>
+          </div>
+        </div>
+        <p id="date-warning" class="hidden text-xs text-rose-600 font-medium">Tanggal selesai lebih awal dari tanggal mulai. Silakan periksa kembali.</p>
+      </div>
+
+      <!-- KARTU V: CATATAN CUTI (ACCORDION) -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <button type="button" onclick="toggleAccordion('acc-catatan-cuti', 'icon-acc-catatan')" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-xs font-bold">V</span>
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">Catatan Cuti <span class="text-xs font-normal text-slate-400">(Sinkron 2 Arah)</span></h2>
+              <p class="text-[11px] text-slate-500">Sisa cuti N-2, N-1, N otomatis tersinkron dengan Spreadsheet</p>
+            </div>
+          </div>
+          <svg id="icon-acc-catatan" class="w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+        </button>
+
+        <div id="acc-catatan-cuti" class="hidden px-4 pb-4 pt-2 border-t border-slate-100 space-y-3">
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-medblue-50/70 border border-medblue-200/80 cursor-pointer">
+            <input type="checkbox" id="inp-sync-catatan-cuti" checked class="mt-0.5 w-4 h-4 rounded text-medblue-600" />
+            <span class="text-xs font-medium text-medblue-900 leading-snug">Otomatis samakan tanda centang (✓) dengan Jenis Cuti yang Diambil (Bagian II)</span>
+          </label>
+
+          <div class="text-xs font-semibold text-slate-600">1. Cuti Tahunan / Cuti Bersama (Sisa &amp; Keterangan)</div>
+          <div class="space-y-2" id="sisa-cuti-rows"></div>
+
+          <div class="pt-1 text-xs font-semibold text-slate-600">Catatan Manual Kotak Item 1–6 <span class="font-normal text-slate-400">(Opsional)</span></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="catatan-manual-inputs"></div>
+        </div>
+      </div>
+
+      <!-- KARTU VI: ALAMAT SELAMA MENJALANKAN CUTI -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 space-y-3">
+        <div class="flex items-center gap-2 border-b border-slate-100 pb-2">
+          <span class="w-6 h-6 rounded-lg bg-medblue-50 text-medblue-600 flex items-center justify-center text-xs font-bold">VI</span>
+          <h2 class="text-sm font-bold text-slate-800">Alamat Selama Menjalankan Cuti</h2>
+        </div>
+        <div>
+          <label for="inp-alamat" class="block text-xs font-semibold text-slate-600 mb-1">Alamat Lengkap</label>
+          <textarea id="inp-alamat" rows="2" placeholder="Contoh: Jl. Kamal Raya Outer Ring Road No. 45, Cengkareng Timur, Jakarta Barat" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-medblue-500 resize-y"></textarea>
+        </div>
+        <div>
+          <label for="inp-telepon" class="block text-xs font-semibold text-slate-600 mb-1">Nomor Telepon / HP Aktif</label>
+          <input type="tel" id="inp-telepon" placeholder="Contoh: 0812-3456-7890" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-medblue-500" />
+        </div>
+      </div>
+
+      <!-- KARTU VII & VIII: PEJABAT PENANDATANGAN -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <button type="button" onclick="toggleAccordion('acc-pejabat', 'icon-acc-pejabat')" class="w-full px-4 py-3.5 flex items-center justify-between text-left hover:bg-slate-50">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center text-[10px] font-bold">VII-VIII</span>
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">Pejabat Penandatangan</h2>
+              <p id="pejabat-mode-summary" class="text-[11px] text-slate-500">Default RSUD Cengkareng (VII &amp; VIII)</p>
+            </div>
+          </div>
+          <svg id="icon-acc-pejabat" class="w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+        </button>
+
+        <div id="acc-pejabat" class="hidden px-4 pb-4 pt-2 border-t border-slate-100 space-y-4">
+          <div id="pejabat-sections-container" class="space-y-4"></div>
+          <button type="button" onclick="restoreDefaultOfficials()" class="w-full py-2 rounded-xl border border-slate-300 text-xs font-medium text-slate-600 hover:bg-slate-100">Kembalikan Keduanya ke Default RSUD Cengkareng</button>
+        </div>
+      </div>
+
+      <!-- PENGATURAN ARSIP & TIPS CETAK -->
+      <div class="bg-sky-50 border border-sky-200/80 rounded-2xl p-3.5 text-xs text-sky-900 space-y-2.5">
+        <label class="flex items-start gap-2 cursor-pointer">
+          <input type="checkbox" id="inp-auto-log-riwayat" checked class="mt-0.5 w-4 h-4 rounded text-medblue-600" />
+          <span class="text-[11px] font-semibold text-sky-950 leading-snug">Otomatis arsipkan pengajuan ke tab <code class="bg-white/80 px-1 rounded">Riwayat_Cuti</code> Google Sheets saat klik Cetak / Simpan PDF</span>
+        </label>
+        <div class="border-t border-sky-200/70 pt-2 space-y-1">
+          <div class="font-bold">Tips Cetak / Simpan PDF:</div>
+          <p class="text-[11px] leading-relaxed text-sky-800">Klik <strong>Cetak / Simpan PDF</strong>. Pastikan opsi <em>Margins</em> di browser diatur ke <strong>Default</strong> dan ukuran kertas sesuai (<strong id="tips-paper-label">A4</strong>). Margin resmi (<strong>Atas 2 cm, Bawah 2,5 cm, Kiri 3 cm, Kanan 2 cm</strong>) otomatis pas 1 halaman penuh.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL KANAN: LIVE PREVIEW DOKUMEN RESMI -->
+    <section id="preview-panel" class="hidden lg:flex flex-1 flex-col bg-slate-200/80 lg:h-full lg:min-h-0 lg:overflow-hidden relative min-w-0">
+      <div class="no-print bg-white/80 backdrop-blur-sm border-b border-slate-300/70 px-4 py-2 flex items-center justify-between gap-2 text-xs text-slate-600 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="inline-flex items-center gap-1.5 font-semibold text-slate-700 shrink-0">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>Live Preview Dokumen
+          </span>
+          <span class="text-slate-300">|</span>
+          <span id="preview-paper-info" class="font-medium text-medblue-700 truncate">Kertas A4 (210 × 297 mm) • Margin 2 / 2,5 / 3 / 2 cm</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="print-fit-badge" class="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[11px] font-medium text-emerald-700">Muat 1 Halaman ✓</span>
+          <span id="zoom-indicator" class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-[11px] font-mono text-slate-600">100%</span>
+        </div>
+      </div>
+
+      <div id="preview-stage" class="flex-1 lg:min-h-0 lg:overflow-y-auto overflow-x-hidden custom-scroll touch-scroll p-3 sm:p-6 pb-16 lg:pb-8 flex justify-center items-start">
+        <div id="scale-wrapper" class="flex justify-center">
+          <div id="printable-sheet" class="paper-sheet size-a4 shadow-xl ring-1 ring-slate-900/10">
+            <div id="sheet-content-box">
+              <div id="sheet-content">
+
+                <!-- KOP KANAN ATAS -->
+                <div style="display: flex; justify-content: flex-end; margin-bottom: 6px;">
+                  <div style="width: fit-content; min-width: 30%; text-align: left; line-height: 1.24;">
+                    <div style="white-space: nowrap;">Jakarta, <span id="doc-tanggal-permohonan"></span></div>
+                    <table style="border-collapse: collapse; margin-top: 4px; width: auto;">
+                      <tr><td style="border: none; padding: 0 4px 0 0; vertical-align: top;">Yth.</td><td style="border: none; padding: 0;">Direktur</td></tr>
+                      <tr><td style="border: none; padding: 0;"></td><td style="border: none; padding: 0;">RSUD Cengkareng</td></tr>
+                      <tr><td style="border: none; padding: 0 4px 0 0;">di</td><td style="border: none; padding: 0;"></td></tr>
+                      <tr><td style="border: none; padding: 0;"></td><td style="border: none; padding: 0;">Jakarta</td></tr>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- JUDUL TENGAH -->
+                <div style="text-align: center; margin-bottom: 7px;">
+                  <div style="font-weight: 700; font-size: 10pt; letter-spacing: 0.2px;">FORMULIR PERMINTAAN DAN PEMBERIAN CUTI</div>
+                  <div style="margin-top: 1px;">Nomor : <span id="doc-nomor-surat"></span></div>
+                </div>
+
+                <!-- TABEL I. DATA PEGAWAI -->
+                <table class="doc-table">
+                  <colgroup><col style="width: 15%;" /><col style="width: 35%;" /><col style="width: 16%;" /><col style="width: 34%;" /></colgroup>
+                  <tr><td colspan="4" class="doc-section-header">I. DATA PEGAWAI</td></tr>
+                  <tr>
+                    <td>Nama</td><td><span id="doc-nama" class="preview-placeholder">[Nama Lengkap Pegawai]</span></td>
+                    <td><span id="doc-label-id-top">NIP</span></td><td><span id="doc-nip-top" class="preview-placeholder">[NIP / NIK]</span></td>
+                  </tr>
+                  <tr>
+                    <td>Jabatan</td><td><span id="doc-jabatan" class="preview-placeholder">[Jabatan]</span></td>
+                    <td>Masa Kerja</td><td><span id="doc-masa-kerja" class="preview-placeholder">[Masa Kerja]</span></td>
+                  </tr>
+                  <tr><td>Unit Kerja</td><td colspan="3"><span id="doc-unit-kerja" class="preview-placeholder">[Unit Kerja]</span></td></tr>
+                </table>
+
+                <!-- TABEL II. JENIS CUTI YANG DIAMBIL** -->
+                <table class="doc-table">
+                  <colgroup><col style="width: 42%;" /><col style="width: 8%;" /><col style="width: 42%;" /><col style="width: 8%;" /></colgroup>
+                  <tr><td colspan="4" class="doc-section-header">II. JENIS CUTI YANG DIAMBIL**</td></tr>
+                  <tr>
+                    <td id="doc-label-cuti-tahunan-2">1. Cuti Tahunan / <del class="doc-strike">Cuti Bersama</del></td>
+                    <td class="doc-check-cell" id="doc-check-1">✓</td>
+                    <td>4. Cuti Besar</td>
+                    <td class="doc-check-cell" id="doc-check-4"></td>
+                  </tr>
+                  <tr>
+                    <td>2. Cuti Sakit</td><td class="doc-check-cell" id="doc-check-2"></td>
+                    <td>5. Cuti Melahirkan</td><td class="doc-check-cell" id="doc-check-5"></td>
+                  </tr>
+                  <tr>
+                    <td>3. Cuti Karena Alasan Penting</td><td class="doc-check-cell" id="doc-check-3"></td>
+                    <td>6. Cuti di Luar Tanggungan Negara</td><td class="doc-check-cell" id="doc-check-6"></td>
+                  </tr>
+                </table>
+
+                <!-- TABEL III. ALASAN CUTI -->
+                <table class="doc-table">
+                  <tr><td class="doc-section-header">III. ALASAN CUTI</td></tr>
+                  <tr><td class="alasan-box"><span id="doc-alasan" class="multiline-text preview-placeholder">[Alasan pengajuan cuti]</span></td></tr>
+                </table>
+
+                <!-- TABEL IV. LAMANYA CUTI -->
+                <table class="doc-table">
+                  <colgroup><col style="width: 11%;" /><col style="width: 24%;" /><col style="width: 16%;" /><col style="width: 21%;" /><col style="width: 6%;" /><col style="width: 22%;" /></colgroup>
+                  <tr><td colspan="6" class="doc-section-header">IV. LAMANYA CUTI</td></tr>
+                  <tr id="doc-row-lama-range">
+                    <td>Selama</td>
+                    <td style="text-align: center;"><span id="doc-lama" class="preview-placeholder">...</span> (<span id="doc-satuan-wrap">Hari/<del class="doc-strike">Bulan</del></span>)*</td>
+                    <td>Mulai tanggal</td>
+                    <td style="text-align: center;"><span id="doc-mulai" class="preview-placeholder">[Tanggal Mulai]</span></td>
+                    <td style="text-align: center;">s.d</td>
+                    <td style="text-align: center;"><span id="doc-selesai" class="preview-placeholder">[Tanggal Selesai]</span></td>
+                  </tr>
+                  <tr id="doc-row-lama-multi" style="display: none;">
+                    <td>Selama</td>
+                    <td style="text-align: center;"><span id="doc-lama-multi" class="preview-placeholder">...</span> (<span id="doc-satuan-wrap-multi">Hari/<del class="doc-strike">Bulan</del></span>)*</td>
+                    <td>Pada tanggal</td>
+                    <td colspan="3" style="text-align: center;"><span id="doc-tanggal-multi" class="preview-placeholder">[Daftar Tanggal Cuti]</span></td>
+                  </tr>
+                </table>
+
+                <!-- TABEL V. CATATAN CUTI*** -->
+                <table class="doc-table">
+                  <colgroup><col style="width: 12%;" /><col style="width: 10%;" /><col style="width: 28%;" /><col style="width: 42%;" /><col style="width: 8%;" /></colgroup>
+                  <tr><td colspan="5" class="doc-section-header">V. CATATAN CUTI***</td></tr>
+                  <tr>
+                    <td colspan="3"></td>
+                    <td id="doc-label-cuti-tahunan-5" class="doc-catatan-label">1. CUTI TAHUNAN / <del class="doc-strike">CUTI BERSAMA</del></td>
+                    <td class="doc-check-cell" id="doc-cat-tahunan"></td>
+                  </tr>
+                  <tr>
+                    <td style="text-align: center; font-weight: 600;">Tahun</td>
+                    <td style="text-align: center; font-weight: 600;">Sisa</td>
+                    <td style="text-align: center; font-weight: 600;">Keterangan</td>
+                    <td class="doc-catatan-label">2. CUTI BESAR</td>
+                    <td class="doc-check-cell" id="doc-cat-besar"></td>
+                  </tr>
+                  <tr>
+                    <td style="text-align: center;">N-2</td><td id="doc-n2-sisa" style="text-align: center;"></td><td id="doc-n2-ket"></td>
+                    <td class="doc-catatan-label">3. CUTI SAKIT</td><td class="doc-check-cell" id="doc-cat-sakit"></td>
+                  </tr>
+                  <tr>
+                    <td style="text-align: center;">N-1</td><td id="doc-n1-sisa" style="text-align: center;"></td><td id="doc-n1-ket"></td>
+                    <td class="doc-catatan-label">4. CUTI MELAHIRKAN</td><td class="doc-check-cell" id="doc-cat-melahirkan"></td>
+                  </tr>
+                  <tr>
+                    <td style="text-align: center;">N</td><td id="doc-n0-sisa" style="text-align: center;"></td><td id="doc-n0-ket"></td>
+                    <td class="doc-catatan-label">5. CUTI KARENA ALASAN PENTING</td><td class="doc-check-cell" id="doc-cat-penting"></td>
+                  </tr>
+                  <tr>
+                    <td></td><td></td><td></td>
+                    <td class="doc-catatan-label">6. CUTI DI LUAR TANGGUNGAN NEGARA</td><td class="doc-check-cell" id="doc-cat-cltn"></td>
+                  </tr>
+                </table>
+
+                <!-- TABEL VI. ALAMAT SELAMA MENJALANKAN CUTI -->
+                <table class="doc-table">
+                  <colgroup><col style="width: 54%;" /><col style="width: 9%;" /><col style="width: 37%;" /></colgroup>
+                  <tr><td colspan="3" class="doc-section-header">VI. ALAMAT SELAMA MENJALANKAN CUTI</td></tr>
+                  <tr>
+                    <td rowspan="2" class="doc-alamat-cell"><span id="doc-alamat" class="multiline-text preview-placeholder">[Alamat lengkap selama menjalankan cuti]</span></td>
+                    <td>Telp</td><td><span id="doc-telepon" class="preview-placeholder">[No. Telepon]</span></td>
+                  </tr>
+                  <tr>
+                    <td colspan="2" style="text-align: center; padding-top: 4px; padding-bottom: 4px;">
+                      <div>Hormat saya,</div>
+                      <div class="sig-space-pemohon"></div>
+                      <div style="font-weight: 700;">(<span id="doc-ttd-nama" class="preview-placeholder">[Nama Lengkap Pegawai]</span>)</div>
+                      <div><span id="doc-label-id-bottom">NIK</span> : <span id="doc-nip-bottom" class="preview-placeholder">[NIP / NIK]</span></div>
+                    </td>
+                  </tr>
+                </table>
+
+                <!-- TABEL VII. PERTIMBANGAN ATASAN LANGSUNG*** -->
+                <table class="doc-table">
+                  <colgroup><col style="width: 25%;" /><col style="width: 25%;" /><col style="width: 25%;" /><col style="width: 25%;" /></colgroup>
+                  <tr><td colspan="4" class="doc-section-header">VII. PERTIMBANGAN ATASAN LANGSUNG***</td></tr>
+                  <tr class="approval-header-row" style="text-align: center; font-weight: 600;">
+                    <td>DISETUJUI</td><td>PERUBAHAN****</td><td>DITANGGUHKAN****</td><td>TIDAK DISETUJUI****</td>
+                  </tr>
+                  <tr class="approval-box-row">
+                    <td id="doc-v7-1" style="text-align: center;"></td><td id="doc-v7-2" style="text-align: center;"></td>
+                    <td id="doc-v7-3" style="text-align: center;"></td><td id="doc-v7-4" style="text-align: center;"></td>
+                  </tr>
+                  <tr>
+                    <td colspan="2" style="border-top: 1px solid #000;"></td>
+                    <td colspan="2" style="text-align: center; padding-top: 4px; padding-bottom: 4px;">
+                      <div id="doc-atasan-jabatan" class="multiline-text">Direktur&#10;RSUD Cengkareng</div>
+                      <div class="sig-space-pejabat"></div>
+                      <div style="font-weight: 700;">(<span id="doc-atasan-nama">dr. Lysbeth Regina Pandjaitan, M.Biomed, MARS</span>)</div>
+                      <div>NIP. <span id="doc-atasan-nip">197503242006042004</span></div>
+                    </td>
+                  </tr>
+                </table>
+
+                <!-- TABEL VIII. KEPUTUSAN PEJABAT YANG BERWENANG MEMBERIKAN CUTI** -->
+                <table class="doc-table">
+                  <colgroup><col style="width: 25%;" /><col style="width: 25%;" /><col style="width: 25%;" /><col style="width: 25%;" /></colgroup>
+                  <tr><td colspan="4" class="doc-section-header">VIII. KEPUTUSAN PEJABAT YANG BERWENANG MEMBERIKAN CUTI**</td></tr>
+                  <tr class="approval-header-row" style="text-align: center; font-weight: 600;">
+                    <td>DISETUJUI</td><td>PERUBAHAN****</td><td>DITANGGUHKAN****</td><td>TIDAK DISETUJUI****</td>
+                  </tr>
+                  <tr class="approval-box-row">
+                    <td id="doc-v8-1" style="text-align: center;"></td><td id="doc-v8-2" style="text-align: center;"></td>
+                    <td id="doc-v8-3" style="text-align: center;"></td><td id="doc-v8-4" style="text-align: center;"></td>
+                  </tr>
+                  <tr>
+                    <td colspan="2" style="border-top: 1px solid #000;"></td>
+                    <td colspan="2" style="text-align: center; padding-top: 4px; padding-bottom: 4px;">
+                      <div id="doc-pejabat-jabatan" class="multiline-text">Direktur&#10;RSUD Cengkareng</div>
+                      <div class="sig-space-pejabat"></div>
+                      <div style="font-weight: 700;">(<span id="doc-pejabat-nama">dr. Lysbeth Regina Pandjaitan, M.Biomed, MARS</span>)</div>
+                      <div>NIP. <span id="doc-pejabat-nip">197503242006042004</span></div>
+                    </td>
+                  </tr>
+                </table>
+
+                <!-- CATATAN KAKI -->
+                <div class="doc-footnotes">
+                  <div style="font-weight: 700; margin-bottom: 1px;">Catatan:</div>
+                  <table class="footnote-table">
+                    <tr><td style="width: 34px;">*</td><td>Coret yang tidak perlu</td></tr>
+                    <tr><td>**</td><td>Pilih salah satu dengan memberi tanda centang (✓)</td></tr>
+                    <tr><td>***</td><td>diisi oleh pejabat yang menangani bidang kepegawaian sebelum pegawai mengajukan cuti</td></tr>
+                    <tr><td>****</td><td>diberi tanda centang dan alasannya</td></tr>
+                    <tr><td>N</td><td>= Cuti tahun berjalan</td></tr>
+                    <tr><td>N-1</td><td>= Sisa cuti 1 tahun sebelumnya</td></tr>
+                    <tr><td>N-2</td><td>= Sisa cuti 2 tahun sebelumnya</td></tr>
+                  </table>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL KONFIRMASI RESET -->
+  <div id="reset-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 space-y-4 border border-slate-200 my-auto">
+      <div>
+        <h3 class="text-sm font-bold text-slate-800">Reset Formulir Cuti?</h3>
+        <p class="text-xs text-slate-500 mt-1 leading-relaxed">Pilih apakah ingin mengosongkan rincian cuti saja (data pegawai tetap aman) atau seluruh isian formulir.</p>
+      </div>
+      <div class="flex flex-col gap-2 pt-1">
+        <button type="button" onclick="executeReset(false)" class="w-full py-2.5 px-4 rounded-xl bg-medblue-600 hover:bg-medblue-700 text-white text-xs font-semibold">Reset Rincian Cuti Saja (Pertahankan Data Pegawai)</button>
+        <button type="button" onclick="executeReset(true)" class="w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold">Reset Seluruh Isian Formulir</button>
+        <button type="button" onclick="closeResetModal()" class="w-full py-2 px-4 rounded-xl text-slate-500 hover:bg-slate-100 text-xs font-medium">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PENGATURAN KONEKSI GOOGLE SHEETS (MULTI-PERANGKAT 1x SETUP) -->
+  <div id="api-config-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 space-y-4 border border-slate-200 my-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-bold text-slate-800">Koneksi Google Sheets (2 Arah)</h3>
+          <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Atur koneksi sekali agar otomatis terhubung di semua perangkat.</p>
+        </div>
+        <button type="button" onclick="closeApiConfigModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold leading-none">&times;</button>
+      </div>
+
+      <!-- Status Scope Koneksi -->
+      <div id="modal-connection-scope" class="rounded-xl p-2.5 text-[11px] leading-snug border bg-slate-50 border-slate-200 text-slate-700"></div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="inp-gas-api-url" class="block text-xs font-semibold text-slate-600 mb-1">URL Web App atau ID Deployment Google Apps Script</label>
+          <input type="text" id="inp-gas-api-url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div>
+          <label for="inp-poll-interval" class="block text-xs font-semibold text-slate-600 mb-1">Interval Cek Perubahan dari Spreadsheet</label>
+          <select id="inp-poll-interval" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="5000">Setiap 5 detik (Sangat Cepat)</option>
+            <option value="8000">Setiap 8 detik (Direkomendasikan)</option>
+            <option value="15000">Setiap 15 detik (Hemat Kuota)</option>
+            <option value="30000">Setiap 30 detik</option>
+          </select>
+        </div>
+
+        <!-- PANEL AKTIVASI SEMUA PERANGKAT (1x SETUP) -->
+        <div id="modal-multi-device-box" class="hidden rounded-xl border border-emerald-200 bg-emerald-50/80 p-3 space-y-2.5">
+          <div class="text-xs font-bold text-emerald-950">Otomatis Terhubung di Perangkat Lain (Tanpa Input Ulang):</div>
+
+          <div class="space-y-1.5">
+            <button type="button" onclick="copyPermanentCodeSnippet()" class="w-full py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-semibold flex items-center justify-center gap-1.5 transition active:scale-95">
+              <span>1. Salin 1 Baris Kode Permanen (Tempel di GitHub)</span>
+            </button>
+            <p class="text-[10.5px] text-emerald-900/80 leading-snug">
+              <strong>Paling direkomendasikan:</strong> Edit <code class="bg-white/80 px-1 rounded">index.html</code> di GitHub, ganti baris <code class="bg-white/80 px-1 rounded">DEFAULT_GAS_API_URL</code> dengan hasil salinan ini, lalu Commit. Semua HP/PC yang buka link utama Vercel langsung otomatis terhubung selamanya!
+            </p>
+          </div>
+
+          <div class="border-t border-emerald-200/80 pt-2 space-y-1.5">
+            <button type="button" onclick="copyAutoConnectLink()" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-300 text-emerald-900 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition active:scale-95">
+              <span>2. Salin Link Auto-Connect (Tanpa Edit GitHub)</span>
+            </button>
+            <p class="text-[10.5px] text-emerald-900/80 leading-snug">
+              Bagikan link khusus ini ke WhatsApp / perangkat lain. Saat dibuka, Spreadsheet langsung terhubung &amp; tersimpan otomatis.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2 pt-1">
+        <button type="button" onclick="saveApiConfigAndConnect()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Simpan &amp; Hubungkan Sekarang</button>
+        <button type="button" onclick="closeApiConfigModal()" class="w-full py-2 px-4 rounded-xl text-slate-500 hover:bg-slate-100 text-xs font-medium">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="no-print fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
+
+  <!-- JAVASCRIPT LOGIC + ENGINE SINKRONISASI 2 ARAH (VERCEL <-> GOOGLE SHEETS) -->
+  <script>
+    'use strict';
+
+    // =========================================================================
+    // [WAJIB DIISI 1 KALI SAJA DI GITHUB AGAR OTOMATIS TERHUBUNG DI SEMUA PERANGKAT]
+    // Tempel URL Web App Google Apps Script Anda di antara tanda kutip di bawah ini:
+    // Contoh:
+    // const DEFAULT_GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxxxxxxxxxxxxxxxxx/exec';
+    // =========================================================================
+    const DEFAULT_GAS_API_URL = '';
+
+    const LEGACY_PROFILE_KEY = 'rsud_cengkareng_cuti_profile_v1';
+    const PROFILES_CACHE_KEY = 'rsud_cengkareng_cuti_profiles_v2';
+    const LAST_PROFILE_ID_KEY = 'rsud_cengkareng_cuti_last_profile_id_v2';
+    const API_URL_STORAGE_KEY = 'rsud_cengkareng_gas_api_url_v1';
+    const LAST_DEFAULT_API_KEY = 'rsud_cengkareng_last_default_api_v1';
+    const AUTO_SYNC_PREF_KEY = 'rsud_cengkareng_auto_sync_v1';
+    const POLL_INTERVAL_KEY = 'rsud_cengkareng_poll_interval_v1';
+
+    const IS_GAS_ENV = typeof google !== 'undefined' && google.script && google.script.run;
+
+    const DEFAULT_OFFICIAL = {
+      jabatan: 'Direktur\nRSUD Cengkareng',
+      nama: 'dr. Lysbeth Regina Pandjaitan, M.Biomed, MARS',
+      nip: '197503242006042004'
+    };
+
+    const BULAN_ID = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    const BULAN_SHORT_ID = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+
+    const JENIS_CUTI_LIST = [
+      { val: '1', label: '1. Cuti Tahunan / Cuti Bersama', clean: 'Cuti Tahunan / Cuti Bersama' },
+      { val: '2', label: '2. Cuti Sakit', clean: 'Cuti Sakit' },
+      { val: '3', label: '3. Cuti Karena Alasan Penting', clean: 'Cuti Karena Alasan Penting' },
+      { val: '4', label: '4. Cuti Besar', clean: 'Cuti Besar' },
+      { val: '5', label: '5. Cuti Melahirkan', clean: 'Cuti Melahirkan' },
+      { val: '6', label: '6. Cuti di Luar Tanggungan Negara', clean: 'Cuti di Luar Tanggungan Negara' }
+    ];
+
+    const PROFILE_FIELD_IDS = new Set([
+      'inp-nama', 'inp-id-mode', 'inp-nip', 'inp-jabatan', 'inp-masa-kerja', 'inp-unit-kerja',
+      'inp-alamat', 'inp-telepon',
+      'inp-n2-sisa', 'inp-n2-ket', 'inp-n1-sisa', 'inp-n1-ket', 'inp-n0-sisa', 'inp-n0-ket',
+      'inp-atasan-jabatan', 'inp-atasan-nama', 'inp-atasan-nip',
+      'inp-pejabat-jabatan', 'inp-pejabat-nama', 'inp-pejabat-nip'
+    ]);
+    const PROFILE_RADIO_NAMES = new Set(['atasan_mode', 'pejabat_mode']);
+
+    let currentPaperSize = 'a4';
+    let activeMobileTab = 'form';
+    let nonConsecutiveDates = [];
+    let employeeDatabase = [];
+    let currentSelectedProfileId = '';
+    let cloudSpreadsheetUrl = '';
+    let isCloudConnected = false;
+    let layoutRafPending = false;
+
+    // State Sinkronisasi 2 Arah & Multi-Perangkat
+    let serverConfigApiUrl = '';
+    let lastCloudHash = '';
+    let autoSyncEnabled = true;
+    let pollIntervalMs = 8000;
+    let pollTimerId = null;
+    let autoSaveDebounceTimer = null;
+    let isSavingToCloud = false;
+    let isPollingCloud = false;
+    let hasPendingLocalChanges = false;
+    let suppressAutoSave = false;
+
+    const $ = (id) => document.getElementById(id);
+
+    // =========================================================================
+    // KONFIGURASI MULTI-PERANGKAT (1x HUBUNGKAN -> OTOMATIS DI SEMUA DEVICE)
+    // =========================================================================
+    function normalizeGasApiUrl(rawInput) {
+      const val = (rawInput || '').trim();
+      if (!val) return '';
+      if (/^https:\/\/script\.google\.com\//i.test(val)) return val;
+      // Izinkan input hanya Deployment ID (contoh: AKfycb...)
+      if (/^[A-Za-z0-9_-]{20,}$/.test(val)) {
+        return `https://script.google.com/macros/s/${val}/exec`;
+      }
+      return val;
+    }
+
+    function extractGasDeploymentId(url) {
+      const match = String(url || '').match(/\/macros\/s\/([^/?#]+)\/exec/i);
+      return match ? match[1] : '';
+    }
+
+    function getActiveGasApiUrl() {
+      const permanentCodeUrl = normalizeGasApiUrl(DEFAULT_GAS_API_URL);
+      const permanentServerUrl = normalizeGasApiUrl(serverConfigApiUrl);
+      const localUrl = normalizeGasApiUrl(localStorage.getItem(API_URL_STORAGE_KEY) || '');
+      return permanentCodeUrl || permanentServerUrl || localUrl;
+    }
+
+    function getConnectionScope() {
+      if (IS_GAS_ENV) return 'gas';
+      if (normalizeGasApiUrl(DEFAULT_GAS_API_URL)) return 'permanent_code';
+      if (normalizeGasApiUrl(serverConfigApiUrl)) return 'permanent_vercel';
+      if (normalizeGasApiUrl(localStorage.getItem(API_URL_STORAGE_KEY) || '')) return 'device_local';
+      return 'none';
+    }
+
+    function hasCloudBackend() {
+      return IS_GAS_ENV || Boolean(getActiveGasApiUrl());
+    }
+
+    async function initializeMultiDeviceConfig() {
+      // 1. Cek jika dibuka via Link Auto-Connect (?id=AKfycb... atau ?api=https://...)
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const paramVal = params.get('id') || params.get('api') || params.get('gas') || '';
+        const normalizedFromLink = normalizeGasApiUrl(paramVal);
+        if (normalizedFromLink && /^https:\/\/script\.google\.com\//i.test(normalizedFromLink)) {
+          localStorage.setItem(API_URL_STORAGE_KEY, normalizedFromLink);
+          // Bersihkan parameter dari address bar agar link terlihat rapi
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
+          showToast('Spreadsheet otomatis terhubung dari Link Auto-Connect!', 'success');
+        }
+      } catch (e) {}
+
+      // 2. Sinkronkan jika DEFAULT_GAS_API_URL diisi/diperbarui di kode GitHub
+      const defaultNormalized = normalizeGasApiUrl(DEFAULT_GAS_API_URL);
+      if (defaultNormalized) {
+        const prevDefault = localStorage.getItem(LAST_DEFAULT_API_KEY) || '';
+        if (prevDefault !== defaultNormalized) {
+          localStorage.setItem(API_URL_STORAGE_KEY, defaultNormalized);
+          localStorage.setItem(LAST_DEFAULT_API_KEY, defaultNormalized);
+        }
+        return;
+      }
+
+      // 3. Cek konfigurasi otomatis dari Vercel Environment Variable (/api/config) jika tersedia
+      if (!IS_GAS_ENV) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 2500);
+          const resp = await fetch('/api/config', {
+            method: 'GET',
+            cache: 'no-store',
+            signal: controller.signal
+          });
+          clearTimeout(timer);
+          if (resp.ok) {
+            const contentType = resp.headers.get('content-type') || '';
+            if (contentType.includes('application/json')) {
+              const data = await resp.json();
+              const envUrl = normalizeGasApiUrl(data?.apiUrl || '');
+              if (envUrl && /^https:\/\/script\.google\.com\//i.test(envUrl)) {
+                serverConfigApiUrl = envUrl;
+                localStorage.setItem(API_URL_STORAGE_KEY, envUrl);
+              }
+            }
+          }
+        } catch (e) {
+          // Abaikan jika project statis tanpa /api/config
+        }
+      }
+    }
+
+    function buildAutoConnectLink(apiUrl) {
+      const base = window.location.origin + window.location.pathname;
+      const depId = extractGasDeploymentId(apiUrl);
+      if (depId) return `${base}?id=${encodeURIComponent(depId)}`;
+      return `${base}?api=${encodeURIComponent(apiUrl)}`;
+    }
+
+    async function copyTextToClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      return true;
+    }
+
+    async function copyAutoConnectLink() {
+      const activeUrl = getActiveGasApiUrl();
+      if (!activeUrl) return showToast('Hubungkan ke Spreadsheet terlebih dahulu.', 'warning');
+      const link = buildAutoConnectLink(activeUrl);
+      try {
+        await copyTextToClipboard(link);
+        showToast('Link Auto-Connect disalin! Buka link ini di perangkat lain agar otomatis terhubung.', 'success');
+      } catch (e) {
+        window.prompt('Salin Link Auto-Connect ini untuk perangkat lain:', link);
+      }
+    }
+
+    async function copyPermanentCodeSnippet() {
+      const urlVal = normalizeGasApiUrl($('inp-gas-api-url')?.value || getActiveGasApiUrl());
+      if (!urlVal) return showToast('Masukkan URL Web App terlebih dahulu.', 'warning');
+      const snippet = `const DEFAULT_GAS_API_URL = '${urlVal}';`;
+      try {
+        await copyTextToClipboard(snippet);
+        showToast('Baris kode permanen disalin! Tempel di index.html GitHub agar otomatis di semua perangkat.', 'success');
+      } catch (e) {
+        window.prompt('Salin baris kode ini lalu tempel di index.html GitHub:', snippet);
+      }
+    }
+
+    async function callCloudApi(action, payload = {}, method = 'GET') {
+      if (IS_GAS_ENV) {
+        return new Promise((resolve, reject) => {
+          const runner = google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler((err) => reject(new Error(err?.message || String(err))));
+
+          if (action === 'getInitialAppData') runner.getInitialAppData(Boolean(payload.forceRefresh));
+          else if (action === 'sync') runner.getSyncSnapshot(payload.clientHash || '');
+          else if (action === 'saveEmployee') runner.saveEmployeeToCloud(payload);
+          else if (action === 'deleteEmployee') runner.deleteEmployeeFromCloud(payload.id);
+          else if (action === 'bulkImport') runner.bulkImportEmployeesToCloud(payload.profiles || []);
+          else if (action === 'simpanRiwayatCuti') runner.simpanRiwayatCuti(payload);
+          else reject(new Error('Aksi API tidak dikenal: ' + action));
+        });
+      }
+
+      const baseUrl = getActiveGasApiUrl();
+      if (!baseUrl) {
+        throw new Error('URL Google Apps Script belum diatur.');
+      }
+
+      if (method === 'GET') {
+        const params = new URLSearchParams({ action, _t: String(Date.now()) });
+        Object.keys(payload || {}).forEach((k) => {
+          if (payload[k] !== undefined && payload[k] !== null) {
+            params.set(k, String(payload[k]));
+          }
+        });
+        const sep = baseUrl.includes('?') ? '&' : '?';
+        const resp = await fetch(`${baseUrl}${sep}${params.toString()}`, {
+          method: 'GET',
+          redirect: 'follow',
+          cache: 'no-store'
+        });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        return await resp.json();
+      } else {
+        const resp = await fetch(baseUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action, payload })
+        });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        return await resp.json();
+      }
+    }
+
+    function formatClockNow() {
+      const now = new Date();
+      return [now.getHours(), now.getMinutes(), now.getSeconds()]
+        .map((n) => String(n).padStart(2, '0'))
+        .join(':');
+    }
+
+    function refreshApiConfigModalUI() {
+      const activeUrl = getActiveGasApiUrl();
+      const scope = getConnectionScope();
+      const scopeEl = $('modal-connection-scope');
+      const multiBox = $('modal-multi-device-box');
+
+      if (scopeEl) {
+        if (scope === 'permanent_code' || scope === 'permanent_vercel') {
+          scopeEl.className = 'rounded-xl p-2.5 text-[11px] leading-snug border bg-emerald-50 border-emerald-200 text-emerald-900';
+          scopeEl.innerHTML = '<strong>🔒 Koneksi Permanen Aktif (Semua Perangkat):</strong> Setiap HP/komputer yang membuka alamat Vercel ini otomatis langsung terhubung ke Google Sheets tanpa perlu pengaturan ulang.';
+        } else if (scope === 'device_local') {
+          scopeEl.className = 'rounded-xl p-2.5 text-[11px] leading-snug border bg-amber-50 border-amber-300 text-amber-950';
+          scopeEl.innerHTML = '<strong>⚠️ Baru Tersimpan di Perangkat Ini Saja:</strong> Agar perangkat lain tidak perlu memasukkan URL lagi, gunakan <strong>Opsi 1 (Permanen di GitHub)</strong> atau <strong>Opsi 2 (Link Auto-Connect)</strong> di bawah ini.';
+        } else {
+          scopeEl.className = 'rounded-xl p-2.5 text-[11px] leading-snug border bg-slate-50 border-slate-200 text-slate-700';
+          scopeEl.innerHTML = 'Tempel URL Web App Google Apps Script Anda di bawah ini, lalu klik <strong>Simpan &amp; Hubungkan</strong>.';
+        }
+      }
+
+      if (multiBox) {
+        const hasValidUrl = Boolean(normalizeGasApiUrl($('inp-gas-api-url')?.value || activeUrl));
+        multiBox.classList.toggle('hidden', !hasValidUrl);
+      }
+    }
+
+    function openApiConfigModal() {
+      $('inp-gas-api-url').value = getActiveGasApiUrl();
+      $('inp-poll-interval').value = String(pollIntervalMs);
+      refreshApiConfigModalUI();
+      $('api-config-modal').classList.remove('hidden');
+    }
+
+    function closeApiConfigModal() {
+      $('api-config-modal').classList.add('hidden');
+    }
+
+    function saveApiConfigAndConnect() {
+      const rawVal = ($('inp-gas-api-url').value || '').trim();
+      const urlVal = normalizeGasApiUrl(rawVal);
+      const intervalVal = parseInt($('inp-poll-interval').value, 10) || 8000;
+
+      if (urlVal && !/^https:\/\/script\.google\.com\//i.test(urlVal)) {
+        return showToast('URL harus diawali https://script.google.com/... atau berupa ID Deployment (AKfycb...).', 'warning');
+      }
+
+      if (urlVal) localStorage.setItem(API_URL_STORAGE_KEY, urlVal);
+      else localStorage.removeItem(API_URL_STORAGE_KEY);
+
+      pollIntervalMs = intervalVal;
+      localStorage.setItem(POLL_INTERVAL_KEY, String(pollIntervalMs));
+
+      refreshApiConfigModalUI();
+      closeApiConfigModal();
+      restartAutoSyncPolling();
+      refreshCloudDatabase(false);
+    }
+
+    // =========================================================================
+    // PEMBANGUN FORMULIR DINAMIS
+    // =========================================================================
+    function buildDynamicFormSections() {
+      const jcGroup = $('jenis-cuti-group');
+      if (jcGroup) {
+        jcGroup.innerHTML = JENIS_CUTI_LIST.map((item, idx) => `
+          <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:border-medblue-400 cursor-pointer has-[:checked]:border-medblue-600 has-[:checked]:bg-medblue-50">
+            <input type="radio" name="jenis_cuti" value="${item.val}" ${idx === 0 ? 'checked' : ''} class="w-4 h-4 text-medblue-600" />
+            <span class="text-xs font-medium text-slate-700 leading-snug">${item.label}</span>
+          </label>
+        `).join('');
+      }
+
+      const sisaRows = $('sisa-cuti-rows');
+      if (sisaRows) {
+        sisaRows.innerHTML = [
+          { code: 'N-2', id: 'n2' },
+          { code: 'N-1', id: 'n1' },
+          { code: 'N', id: 'n0' }
+        ].map(r => `
+          <div class="grid grid-cols-12 gap-2 items-center">
+            <span class="col-span-2 text-xs font-bold text-slate-600 bg-slate-100 rounded-lg py-1.5 text-center">${r.code}</span>
+            <input type="text" id="inp-${r.id}-sisa" placeholder="Sisa" class="col-span-3 rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-medblue-500" />
+            <input type="text" id="inp-${r.id}-ket" placeholder="Keterangan" class="col-span-7 rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-medblue-500" />
+          </div>
+        `).join('');
+      }
+
+      const catManual = $('catatan-manual-inputs');
+      if (catManual) {
+        catManual.innerHTML = [
+          { id: 'inp-cat-tahunan', ph: '1. Cuti Tahunan / Bersama' },
+          { id: 'inp-cat-besar', ph: '2. Cuti Besar' },
+          { id: 'inp-cat-sakit', ph: '3. Cuti Sakit' },
+          { id: 'inp-cat-melahirkan', ph: '4. Cuti Melahirkan' },
+          { id: 'inp-cat-penting', ph: '5. Cuti Alasan Penting' },
+          { id: 'inp-cat-cltn', ph: '6. Cuti di Luar Tanggungan Negara' }
+        ].map(c => `<input type="text" id="${c.id}" placeholder="${c.ph}" class="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-medblue-500" />`).join('');
+      }
+
+      const pejContainer = $('pejabat-sections-container');
+      if (pejContainer) {
+        pejContainer.innerHTML = [
+          { prefix: 'atasan', vPrefix: 'v7', title: 'VII. Pertimbangan Atasan Langsung', statusLabel: 'Status' },
+          { prefix: 'pejabat', vPrefix: 'v8', title: 'VIII. Pejabat Yang Berwenang Memberikan Cuti', statusLabel: 'Keputusan' }
+        ].map(s => `
+          <div class="space-y-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+            <div class="text-xs font-bold text-medblue-700">${s.title}</div>
+            <div class="grid grid-cols-2 gap-1.5 bg-slate-200/70 p-1 rounded-xl">
+              <label class="relative block cursor-pointer">
+                <input type="radio" name="${s.prefix}_mode" value="default" checked class="peer absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0" />
+                <div class="text-center py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-600 peer-checked:bg-white peer-checked:text-medblue-700 peer-checked:shadow-sm">Default Direktur</div>
+              </label>
+              <label class="relative block cursor-pointer">
+                <input type="radio" name="${s.prefix}_mode" value="manual" class="peer absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0" />
+                <div class="text-center py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-600 peer-checked:bg-white peer-checked:text-medblue-700 peer-checked:shadow-sm">Isi Manual</div>
+              </label>
+            </div>
+            <div id="${s.prefix}-default-box" class="bg-white rounded-xl border border-slate-200 px-3 py-2 text-[11px] text-slate-600 leading-relaxed">
+              <div class="font-semibold text-slate-800">Direktur<br />RSUD Cengkareng</div>
+              <div>dr. Lysbeth Regina Pandjaitan, M.Biomed, MARS</div>
+              <div class="text-slate-500">NIP. 197503242006042004</div>
+            </div>
+            <div id="${s.prefix}-manual-fields" class="hidden space-y-2">
+              <textarea id="inp-${s.prefix}-jabatan" rows="2" placeholder="Jabatan (bisa 2 baris pakai Enter)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-medblue-500 resize-y"></textarea>
+              <input type="text" id="inp-${s.prefix}-nama" placeholder="Nama Lengkap Pejabat" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-medblue-500" />
+              <input type="text" id="inp-${s.prefix}-nip" placeholder="NIP Pejabat" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-medblue-500" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">${s.statusLabel} <span class="font-normal text-slate-400">(Opsional)</span></label>
+                <select id="inp-${s.vPrefix}-status" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs">
+                  <option value="">Kosongkan (diisi manual)</option>
+                  <option value="1">DISETUJUI</option>
+                  <option value="2">PERUBAHAN</option>
+                  <option value="3">DITANGGUHKAN</option>
+                  <option value="4">TIDAK DISETUJUI</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Alasan <span class="font-normal text-slate-400">(Bila perlu)</span></label>
+                <input type="text" id="inp-${s.vPrefix}-alasan" placeholder="Catatan singkat" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatIndonesianDate(isoStr, shortMonth = false) {
+      if (!isoStr || typeof isoStr !== 'string') return '';
+      const p = isoStr.split('-');
+      if (p.length !== 3) return isoStr;
+      const mIdx = parseInt(p[1], 10) - 1;
+      const day = parseInt(p[2], 10);
+      if (isNaN(day) || isNaN(mIdx) || mIdx < 0 || mIdx > 11) return isoStr;
+      return `${day} ${(shortMonth ? BULAN_SHORT_ID : BULAN_ID)[mIdx]} ${p[0]}`;
+    }
+
+    function formatNonConsecutiveDatesForDoc(isoList) {
+      if (!Array.isArray(isoList) || isoList.length === 0) return '';
+      const sorted = [...new Set(isoList)].sort();
+      if (sorted.length === 1) return formatIndonesianDate(sorted[0]);
+
+      const groups = [];
+      sorted.forEach((iso) => {
+        const p = iso.split('-');
+        if (p.length !== 3) return;
+        const mIdx = parseInt(p[1], 10) - 1;
+        const day = parseInt(p[2], 10);
+        if (isNaN(day) || mIdx < 0 || mIdx > 11) return;
+        const key = `${p[0]}-${mIdx}`;
+        const last = groups[groups.length - 1];
+        if (last && last.key === key) last.days.push(day);
+        else groups.push({ key, year: p[0], monthIndex: mIdx, days: [day] });
+      });
+
+      const allSameYear = groups.every((g) => g.year === groups[0].year);
+      return groups.map((g, idx) => {
+        const mName = BULAN_ID[g.monthIndex];
+        const showYear = !allSameYear || idx === groups.length - 1;
+        return showYear ? `${g.days.join(', ')} ${mName} ${g.year}` : `${g.days.join(', ')} ${mName}`;
+      }).join('; ');
+    }
+
+    function renderMultiDateChips() {
+      const container = $('multi-date-chips');
+      const countEl = $('multi-date-count');
+      const clearBtn = $('btn-clear-multi-dates');
+      if (!container) return;
+
+      container.innerHTML = nonConsecutiveDates.length === 0
+        ? '<span class="text-[11px] text-slate-400 italic">Belum ada tanggal ditambahkan.</span>'
+        : nonConsecutiveDates.map(iso => `
+            <span class="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-lg bg-white border border-medblue-200 text-xs font-medium text-medblue-800 shadow-sm">
+              <span>${formatIndonesianDate(iso, true)}</span>
+              <button type="button" onclick="removeNonConsecutiveDate('${iso}')" class="w-4 h-4 rounded-md inline-flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50">&times;</button>
+            </span>
+          `).join('');
+
+      if (countEl) countEl.textContent = `Total: ${nonConsecutiveDates.length} hari dipilih`;
+      if (clearBtn) clearBtn.classList.toggle('hidden', nonConsecutiveDates.length === 0);
+    }
+
+    function addNonConsecutiveDate() {
+      const isoVal = $('inp-multi-date-picker')?.value || '';
+      if (!isoVal) return showToast('Pilih tanggal terlebih dahulu sebelum menekan Tambah.', 'warning');
+      if (nonConsecutiveDates.includes(isoVal)) return showToast(`Tanggal ${formatIndonesianDate(isoVal, true)} sudah ada.`, 'info');
+
+      nonConsecutiveDates.push(isoVal);
+      nonConsecutiveDates.sort();
+      $('inp-lama').value = nonConsecutiveDates.length;
+      document.querySelector('input[name="satuan_cuti"][value="Hari"]').checked = true;
+      renderMultiDateChips();
+      syncPreview();
+    }
+
+    function removeNonConsecutiveDate(isoStr) {
+      nonConsecutiveDates = nonConsecutiveDates.filter((d) => d !== isoStr);
+      $('inp-lama').value = nonConsecutiveDates.length > 0 ? nonConsecutiveDates.length : '';
+      renderMultiDateChips();
+      syncPreview();
+    }
+
+    function clearNonConsecutiveDates() {
+      nonConsecutiveDates = [];
+      $('inp-lama').value = '';
+      renderMultiDateChips();
+      syncPreview();
+    }
+
+    function setDocText(elId, value, placeholder = '') {
+      const el = $(elId);
+      if (!el) return;
+      const trimmed = (value || '').trim();
+      el.textContent = trimmed || placeholder;
+      el.classList.toggle('preview-placeholder', !trimmed && Boolean(placeholder));
+    }
+
+    function renderApprovalCells(prefix, selectedStatus, alasanText) {
+      const trimmed = (alasanText || '').trim();
+      for (let i = 1; i <= 4; i++) {
+        const cell = $(`${prefix}-${i}`);
+        if (!cell) continue;
+        if (selectedStatus === String(i)) {
+          cell.innerHTML = `<div style="font-weight:700;font-size:11pt;line-height:1.1;">✓</div>` +
+            (trimmed ? `<div style="font-size:7pt;line-height:1.15;margin-top:2px;">${trimmed.replace(/</g, '&lt;')}</div>` : '');
+        } else {
+          cell.innerHTML = '';
+        }
+      }
+    }
+
+    function calculateDurationFromDates() {
+      const mulaiVal = $('inp-mulai')?.value || '';
+      const selesaiVal = $('inp-selesai')?.value || '';
+      const warningEl = $('date-warning');
+      const lamaInput = $('inp-lama');
+
+      if (!mulaiVal || !selesaiVal) {
+        if (warningEl) warningEl.classList.add('hidden');
+        return;
+      }
+
+      const [sy, sm, sd] = mulaiVal.split('-').map(Number);
+      const [ey, em, ed] = selesaiVal.split('-').map(Number);
+      const startDate = new Date(sy, sm - 1, sd);
+      const endDate = new Date(ey, em - 1, ed);
+
+      if (endDate < startDate) {
+        if (warningEl) warningEl.classList.remove('hidden');
+        return;
+      }
+
+      if (warningEl) warningEl.classList.add('hidden');
+      const diffDays = Math.round((endDate - startDate) / 86400000) + 1;
+      const satuan = document.querySelector('input[name="satuan_cuti"]:checked')?.value || 'Hari';
+      if (lamaInput) lamaInput.value = satuan === 'Bulan' ? Math.max(1, Math.round(diffDays / 30)) : diffDays;
+    }
+
+    function syncPreview() {
+      setDocText('doc-tanggal-permohonan', formatIndonesianDate($('inp-tanggal-permohonan')?.value || ''), '[Tanggal Permohonan]');
+      setDocText('doc-nomor-surat', $('inp-nomor-surat')?.value || '', '');
+
+      const namaVal = $('inp-nama')?.value || '';
+      const nipVal = $('inp-nip')?.value || '';
+      const idMode = $('inp-id-mode')?.value || 'nip_nik';
+
+      setDocText('doc-nama', namaVal, '[Nama Lengkap Pegawai]');
+      setDocText('doc-ttd-nama', namaVal, '[Nama Lengkap Pegawai]');
+      setDocText('doc-nip-top', nipVal, '[NIP / NIK]');
+      setDocText('doc-nip-bottom', nipVal, '[NIP / NIK]');
+
+      $('doc-label-id-top').textContent = idMode === 'nik_both' ? 'NIK' : 'NIP';
+      $('doc-label-id-bottom').textContent = idMode === 'nip_both' ? 'NIP' : 'NIK';
+
+      setDocText('doc-jabatan', $('inp-jabatan')?.value || '', '[Jabatan]');
+      setDocText('doc-masa-kerja', $('inp-masa-kerja')?.value || '', '[Masa Kerja]');
+      setDocText('doc-unit-kerja', $('inp-unit-kerja')?.value || '', '[Unit Kerja]');
+
+      const jenisCuti = document.querySelector('input[name="jenis_cuti"]:checked')?.value || '1';
+      $('sub-cuti-tahunan-box').classList.toggle('hidden', jenisCuti !== '1');
+
+      const sub = document.querySelector('input[name="cuti_tahunan_sub"]:checked')?.value || 'tahunan';
+      const l2 = $('doc-label-cuti-tahunan-2');
+      const l5 = $('doc-label-cuti-tahunan-5');
+      if (jenisCuti === '1' && sub === 'tahunan') {
+        l2.innerHTML = '1. Cuti Tahunan / <del class="doc-strike">Cuti Bersama</del>';
+        l5.innerHTML = '1. CUTI TAHUNAN / <del class="doc-strike">CUTI BERSAMA</del>';
+      } else if (jenisCuti === '1' && sub === 'bersama') {
+        l2.innerHTML = '1. <del class="doc-strike">Cuti Tahunan</del> / Cuti Bersama';
+        l5.innerHTML = '1. <del class="doc-strike">CUTI TAHUNAN</del> / CUTI BERSAMA';
+      } else {
+        l2.innerHTML = '1. Cuti Tahunan / Cuti Bersama';
+        l5.innerHTML = '1. CUTI TAHUNAN / CUTI BERSAMA';
+      }
+
+      for (let i = 1; i <= 6; i++) {
+        $(`doc-check-${i}`).innerHTML = String(i) === jenisCuti ? '✓' : '<span class="doc-check-placeholder">[ ]</span>';
+      }
+
+      setDocText('doc-alasan', $('inp-alasan')?.value || '', '[Alasan pengajuan cuti]');
+
+      const dateMode = document.querySelector('input[name="date_mode"]:checked')?.value || 'range';
+      $('date-range-container').classList.toggle('hidden', dateMode === 'multiple');
+      $('date-multi-container').classList.toggle('hidden', dateMode !== 'multiple');
+      $('doc-row-lama-range').style.display = dateMode === 'multiple' ? 'none' : '';
+      $('doc-row-lama-multi').style.display = dateMode === 'multiple' ? '' : 'none';
+
+      const lamaVal = $('inp-lama')?.value || '';
+      const satuanCuti = document.querySelector('input[name="satuan_cuti"]:checked')?.value || 'Hari';
+      const satuanHTML = satuanCuti === 'Bulan' ? '<del class="doc-strike">Hari</del>/Bulan' : 'Hari/<del class="doc-strike">Bulan</del>';
+
+      setDocText('doc-lama', lamaVal, '...');
+      setDocText('doc-lama-multi', lamaVal, '...');
+      $('doc-satuan-wrap').innerHTML = satuanHTML;
+      $('doc-satuan-wrap-multi').innerHTML = satuanHTML;
+
+      setDocText('doc-mulai', formatIndonesianDate($('inp-mulai')?.value || ''), '[Tanggal Mulai]');
+      setDocText('doc-selesai', formatIndonesianDate($('inp-selesai')?.value || ''), '[Tanggal Selesai]');
+      setDocText('doc-tanggal-multi', formatNonConsecutiveDatesForDoc(nonConsecutiveDates), '[Daftar Tanggal Cuti]');
+
+      ['n2-sisa', 'n2-ket', 'n1-sisa', 'n1-ket', 'n0-sisa', 'n0-ket'].forEach(k => {
+        $(`doc-${k}`).textContent = $(`inp-${k}`).value.trim();
+      });
+
+      const syncCatatan = $('inp-sync-catatan-cuti')?.checked ?? true;
+      [
+        { docId: 'doc-cat-tahunan', inpId: 'inp-cat-tahunan', jenisVal: '1' },
+        { docId: 'doc-cat-besar', inpId: 'inp-cat-besar', jenisVal: '4' },
+        { docId: 'doc-cat-sakit', inpId: 'inp-cat-sakit', jenisVal: '2' },
+        { docId: 'doc-cat-melahirkan', inpId: 'inp-cat-melahirkan', jenisVal: '5' },
+        { docId: 'doc-cat-penting', inpId: 'inp-cat-penting', jenisVal: '3' },
+        { docId: 'doc-cat-cltn', inpId: 'inp-cat-cltn', jenisVal: '6' }
+      ].forEach(item => {
+        const cell = $(item.docId);
+        const manualVal = $(item.inpId)?.value.trim() || '';
+        if (manualVal) {
+          cell.className = 'doc-note-cell';
+          cell.textContent = manualVal;
+        } else if (syncCatatan && jenisCuti === item.jenisVal) {
+          cell.className = 'doc-check-cell';
+          cell.innerHTML = '✓';
+        } else {
+          cell.className = 'doc-check-cell';
+          cell.innerHTML = '<span class="doc-check-placeholder">[ ]</span>';
+        }
+      });
+
+      setDocText('doc-alamat', $('inp-alamat')?.value || '', '[Alamat lengkap selama menjalankan cuti]');
+      setDocText('doc-telepon', $('inp-telepon')?.value || '', '[No. Telepon]');
+
+      const atasanMode = document.querySelector('input[name="atasan_mode"]:checked')?.value || 'default';
+      $('atasan-default-box').classList.toggle('hidden', atasanMode === 'manual');
+      $('atasan-manual-fields').classList.toggle('hidden', atasanMode !== 'manual');
+      if (atasanMode === 'manual') {
+        setDocText('doc-atasan-jabatan', $('inp-atasan-jabatan')?.value || '', '[Jabatan Atasan Langsung]');
+        setDocText('doc-atasan-nama', $('inp-atasan-nama')?.value || '', '[Nama Atasan Langsung]');
+        setDocText('doc-atasan-nip', $('inp-atasan-nip')?.value || '', '[NIP Atasan]');
+      } else {
+        setDocText('doc-atasan-jabatan', DEFAULT_OFFICIAL.jabatan);
+        setDocText('doc-atasan-nama', DEFAULT_OFFICIAL.nama);
+        setDocText('doc-atasan-nip', DEFAULT_OFFICIAL.nip);
+      }
+      renderApprovalCells('doc-v7', $('inp-v7-status')?.value || '', $('inp-v7-alasan')?.value || '');
+
+      const pejabatMode = document.querySelector('input[name="pejabat_mode"]:checked')?.value || 'default';
+      $('pejabat-default-box').classList.toggle('hidden', pejabatMode === 'manual');
+      $('pejabat-manual-fields').classList.toggle('hidden', pejabatMode !== 'manual');
+      if (pejabatMode === 'manual') {
+        setDocText('doc-pejabat-jabatan', $('inp-pejabat-jabatan')?.value || '', '[Jabatan Pejabat Berwenang]');
+        setDocText('doc-pejabat-nama', $('inp-pejabat-nama')?.value || '', '[Nama Pejabat Berwenang]');
+        setDocText('doc-pejabat-nip', $('inp-pejabat-nip')?.value || '', '[NIP Pejabat]');
+      } else {
+        setDocText('doc-pejabat-jabatan', DEFAULT_OFFICIAL.jabatan);
+        setDocText('doc-pejabat-nama', DEFAULT_OFFICIAL.nama);
+        setDocText('doc-pejabat-nip', DEFAULT_OFFICIAL.nip);
+      }
+      renderApprovalCells('doc-v8', $('inp-v8-status')?.value || '', $('inp-v8-alasan')?.value || '');
+
+      const summaryEl = $('pejabat-mode-summary');
+      if (summaryEl) {
+        summaryEl.textContent = (atasanMode === 'default' && pejabatMode === 'default')
+          ? 'Default RSUD Cengkareng (VII & VIII)'
+          : `VII: ${atasanMode === 'manual' ? 'Manual' : 'Default'} • VIII: ${pejabatMode === 'manual' ? 'Manual' : 'Default'}`;
+      }
+
+      schedulePreviewLayout();
+    }
+
+    function schedulePreviewLayout() {
+      if (layoutRafPending) return;
+      layoutRafPending = true;
+      requestAnimationFrame(() => {
+        layoutRafPending = false;
+        const previewPanel = $('preview-panel');
+        if (previewPanel && window.getComputedStyle(previewPanel).display !== 'none') {
+          updatePrintAutoFit();
+          updatePreviewScale();
+        }
+      });
+    }
+
+    function setPaperSize(size) {
+      currentPaperSize = size === 'f4' ? 'f4' : 'a4';
+      const sheet = $('printable-sheet');
+      sheet.classList.remove('size-a4', 'size-f4');
+      sheet.classList.add(currentPaperSize === 'f4' ? 'size-f4' : 'size-a4');
+
+      $('dynamic-page-style').textContent = currentPaperSize === 'f4'
+        ? '@page { size: 215mm 330mm; margin: 0; }'
+        : '@page { size: 210mm 297mm; margin: 0; }';
+
+      const active = ['bg-white', 'text-medblue-800', 'shadow-sm'];
+      const inactive = ['text-sky-100', 'hover:text-white'];
+      if (currentPaperSize === 'a4') {
+        $('btn-paper-a4').classList.add(...active); $('btn-paper-a4').classList.remove(...inactive);
+        $('btn-paper-f4').classList.remove(...active); $('btn-paper-f4').classList.add(...inactive);
+      } else {
+        $('btn-paper-f4').classList.add(...active); $('btn-paper-f4').classList.remove(...inactive);
+        $('btn-paper-a4').classList.remove(...active); $('btn-paper-a4').classList.add(...inactive);
+      }
+
+      $('preview-paper-info').textContent = currentPaperSize === 'f4'
+        ? 'Kertas F4 Folio (215 × 330 mm) • Margin 2 / 2,5 / 3 / 2 cm'
+        : 'Kertas A4 (210 × 297 mm) • Margin 2 / 2,5 / 3 / 2 cm';
+      $('tips-paper-label').textContent = currentPaperSize === 'f4' ? 'F4 / Folio' : 'A4';
+
+      schedulePreviewLayout();
+    }
+
+    function switchMobileTab(tab, shouldScrollTop = false) {
+      activeMobileTab = tab === 'preview' ? 'preview' : 'form';
+      const formPanel = $('form-panel');
+      const previewPanel = $('preview-panel');
+      const btnForm = $('tab-btn-form');
+      const btnPreview = $('tab-btn-preview');
+
+      if (window.innerWidth >= 1024) {
+        formPanel.classList.remove('hidden');
+        previewPanel.classList.remove('hidden');
+        previewPanel.classList.add('flex');
+        schedulePreviewLayout();
+        return;
+      }
+
+      const activeClass = 'py-2.5 text-xs font-semibold flex items-center justify-center gap-1.5 border-b-2 border-sky-400 text-white bg-white/10';
+      const inactiveClass = 'py-2.5 text-xs font-semibold flex items-center justify-center gap-1.5 border-b-2 border-transparent text-sky-200 hover:text-white';
+
+      if (activeMobileTab === 'preview') {
+        formPanel.classList.add('hidden');
+        previewPanel.classList.remove('hidden');
+        previewPanel.classList.add('flex');
+        btnPreview.className = activeClass;
+        btnForm.className = inactiveClass;
+        schedulePreviewLayout();
+      } else {
+        previewPanel.classList.add('hidden');
+        previewPanel.classList.remove('flex');
+        formPanel.classList.remove('hidden');
+        btnForm.className = activeClass;
+        btnPreview.className = inactiveClass;
+      }
+
+      if (shouldScrollTop) {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    }
+
+    function toggleAccordion(contentId, iconId) {
+      $(contentId)?.classList.toggle('hidden');
+      $(iconId)?.classList.toggle('rotate-180');
+    }
+
+    function updatePrintAutoFit() {
+      const previewPanel = $('preview-panel');
+      const box = $('sheet-content-box');
+      const content = $('sheet-content');
+      const badge = $('print-fit-badge');
+      if (!box || !content) return;
+
+      content.style.transform = 'none';
+      content.style.width = '100%';
+
+      const wasHidden = previewPanel && window.getComputedStyle(previewPanel).display === 'none';
+      if (wasHidden) {
+        previewPanel.style.cssText = 'display:flex !important; position:fixed; left:-9999px; top:0; visibility:hidden; width:900px; height:1200px;';
+      }
+
+      const boxHeight = box.clientHeight;
+      const contentHeight = content.scrollHeight;
+
+      if (boxHeight > 0 && contentHeight > boxHeight + 1) {
+        const scale = Math.max(0.72, (boxHeight - 2) / contentHeight);
+        content.style.transform = `scale(${scale.toFixed(4)})`;
+        content.style.width = `${(100 / scale).toFixed(3)}%`;
+        if (badge) {
+          badge.textContent = `Auto-Fit 1 Hal (${Math.round(scale * 100)}%)`;
+          badge.className = 'px-2 py-0.5 rounded-md bg-sky-50 border border-sky-200 text-[11px] font-medium text-sky-700';
+        }
+      } else if (badge) {
+        badge.textContent = 'Muat 1 Halaman ✓';
+        badge.className = 'px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[11px] font-medium text-emerald-700';
+      }
+
+      if (wasHidden) previewPanel.removeAttribute('style');
+    }
+
+    function updatePreviewScale() {
+      const stage = $('preview-stage');
+      const wrapper = $('scale-wrapper');
+      const sheet = $('printable-sheet');
+      if (!stage || !wrapper || !sheet) return;
+
+      const stageStyle = window.getComputedStyle(stage);
+      const padX = (parseFloat(stageStyle.paddingLeft) || 0) + (parseFloat(stageStyle.paddingRight) || 0);
+      const availableWidth = stage.clientWidth - padX;
+      const sheetWidth = sheet.offsetWidth;
+      const sheetHeight = sheet.offsetHeight;
+      if (availableWidth <= 0 || sheetWidth <= 0) return;
+
+      const scale = Math.min(1, availableWidth / sheetWidth);
+      sheet.style.transform = scale < 0.999 ? `scale(${scale.toFixed(4)})` : 'none';
+      wrapper.style.width = `${Math.ceil(sheetWidth * scale)}px`;
+      wrapper.style.height = `${Math.ceil(sheetHeight * scale)}px`;
+      $('zoom-indicator').textContent = `${Math.round(scale * 100)}%`;
+    }
+
+    // =========================================================================
+    // ENGINE SINKRONISASI 2 ARAH (VERCEL <-> GOOGLE SHEETS)
+    // =========================================================================
+    function getLocalCachedProfiles() {
+      try {
+        const rawV2 = localStorage.getItem(PROFILES_CACHE_KEY);
+        if (rawV2) {
+          const parsed = JSON.parse(rawV2);
+          if (Array.isArray(parsed)) return parsed;
+        }
+        const rawLegacy = localStorage.getItem(LEGACY_PROFILE_KEY);
+        if (rawLegacy) {
+          const leg = JSON.parse(rawLegacy);
+          if (leg && (leg.nama || leg.nip)) return [{ id: 'local_' + Date.now(), ...leg }];
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function saveLocalCacheProfiles(list) {
+      try { localStorage.setItem(PROFILES_CACHE_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+
+    function updateCloudStatusUI(state, statusMsg, sheetUrl = '') {
+      isCloudConnected = (state === 'connected' || state === 'syncing');
+      const statusEl = $('cloud-sync-status');
+      const dotEl = $('cloud-status-dot');
+      const linkEl = $('link-open-sheet');
+      const setupBanner = $('api-setup-banner');
+      const deviceOnlyBanner = $('device-only-banner');
+      const shareBtn = $('btn-share-autoconnect');
+      const scope = getConnectionScope();
+
+      if (statusEl) {
+        statusEl.textContent = statusMsg;
+        statusEl.className = (state === 'connected')
+          ? 'text-[10px] font-semibold text-emerald-700 truncate'
+          : (state === 'syncing')
+            ? 'text-[10px] font-semibold text-sky-700 truncate'
+            : 'text-[10px] font-medium text-amber-700 truncate';
+      }
+
+      if (dotEl) {
+        dotEl.className = (state === 'connected')
+          ? 'w-2 h-2 rounded-full bg-emerald-400 border border-white absolute -top-0.5 -right-0.5 animate-pulse'
+          : (state === 'syncing')
+            ? 'w-2 h-2 rounded-full bg-sky-400 border border-white absolute -top-0.5 -right-0.5 animate-ping'
+            : 'w-2 h-2 rounded-full bg-amber-400 border border-white absolute -top-0.5 -right-0.5';
+      }
+
+      if (setupBanner) {
+        setupBanner.classList.toggle('hidden', hasCloudBackend());
+      }
+
+      if (deviceOnlyBanner) {
+        deviceOnlyBanner.classList.toggle('hidden', !(state === 'connected' && scope === 'device_local'));
+      }
+
+      if (shareBtn) {
+        shareBtn.classList.toggle('hidden', IS_GAS_ENV || !hasCloudBackend());
+      }
+
+      if (sheetUrl) cloudSpreadsheetUrl = sheetUrl;
+      if (linkEl) {
+        linkEl.href = cloudSpreadsheetUrl || '#';
+        linkEl.classList.toggle('hidden', !cloudSpreadsheetUrl);
+      }
+
+      if (state === 'connected') {
+        const timeEl = $('last-sync-time');
+        if (timeEl) timeEl.textContent = formatClockNow();
+      }
+    }
+
+    function collectProfileFromForm() {
+      return {
+        id: currentSelectedProfileId || '',
+        nama: $('inp-nama').value.trim(),
+        idMode: $('inp-id-mode').value,
+        nip: $('inp-nip').value.trim(),
+        jabatan: $('inp-jabatan').value.trim(),
+        masaKerja: $('inp-masa-kerja').value.trim(),
+        unitKerja: $('inp-unit-kerja').value.trim(),
+        alamat: $('inp-alamat').value.trim(),
+        telepon: $('inp-telepon').value.trim(),
+        atasanMode: document.querySelector('input[name="atasan_mode"]:checked')?.value || 'default',
+        atasanJabatan: $('inp-atasan-jabatan').value.trim(),
+        atasanNama: $('inp-atasan-nama').value.trim(),
+        atasanNip: $('inp-atasan-nip').value.trim(),
+        pejabatMode: document.querySelector('input[name="pejabat_mode"]:checked')?.value || 'default',
+        pejabatJabatan: $('inp-pejabat-jabatan').value.trim(),
+        pejabatNama: $('inp-pejabat-nama').value.trim(),
+        pejabatNip: $('inp-pejabat-nip').value.trim(),
+        n2Sisa: $('inp-n2-sisa').value.trim(),
+        n2Ket: $('inp-n2-ket').value.trim(),
+        n1Sisa: $('inp-n1-sisa').value.trim(),
+        n1Ket: $('inp-n1-ket').value.trim(),
+        n0Sisa: $('inp-n0-sisa').value.trim(),
+        n0Ket: $('inp-n0-ket').value.trim()
+      };
+    }
+
+    function areProfilesDifferent(a, b) {
+      if (!a || !b) return true;
+      const keys = [
+        'nama', 'idMode', 'nip', 'jabatan', 'masaKerja', 'unitKerja', 'alamat', 'telepon',
+        'atasanMode', 'atasanJabatan', 'atasanNama', 'atasanNip',
+        'pejabatMode', 'pejabatJabatan', 'pejabatNama', 'pejabatNip',
+        'n2Sisa', 'n2Ket', 'n1Sisa', 'n1Ket', 'n0Sisa', 'n0Ket'
+      ];
+      return keys.some((k) => String(a[k] || '').trim() !== String(b[k] || '').trim());
+    }
+
+    function scheduleAutoSaveToSpreadsheet() {
+      if (suppressAutoSave || !autoSyncEnabled || !hasCloudBackend()) return;
+
+      const currentForm = collectProfileFromForm();
+      const isReadyToAutoSave = Boolean(currentSelectedProfileId) ||
+        currentForm.nama.length >= 3 ||
+        currentForm.nip.length >= 5;
+
+      if (!isReadyToAutoSave) return;
+
+      hasPendingLocalChanges = true;
+      updateCloudStatusUI('syncing', 'Menunggu selesai mengetik (Auto-Sync)...');
+
+      if (autoSaveDebounceTimer) clearTimeout(autoSaveDebounceTimer);
+      autoSaveDebounceTimer = setTimeout(() => {
+        autoSaveDebounceTimer = null;
+        saveEmployeeProfile({ silent: true, isAutoSave: true });
+      }, 2200);
+    }
+
+    function startAutoSyncPolling() {
+      stopAutoSyncPolling();
+      if (!autoSyncEnabled || !hasCloudBackend()) return;
+
+      pollTimerId = setInterval(() => {
+        pollSpreadsheetChanges();
+      }, pollIntervalMs);
+    }
+
+    function stopAutoSyncPolling() {
+      if (pollTimerId) {
+        clearInterval(pollTimerId);
+        pollTimerId = null;
+      }
+    }
+
+    function restartAutoSyncPolling() {
+      stopAutoSyncPolling();
+      startAutoSyncPolling();
+    }
+
+    async function pollSpreadsheetChanges() {
+      if (!autoSyncEnabled || !hasCloudBackend()) return;
+      if (document.visibilityState !== 'visible') return;
+      if (isSavingToCloud || isPollingCloud || hasPendingLocalChanges || autoSaveDebounceTimer) return;
+
+      isPollingCloud = true;
+      try {
+        const res = await callCloudApi('sync', { clientHash: lastCloudHash }, 'GET');
+        if (res && res.success) {
+          if (res.spreadsheetUrl) cloudSpreadsheetUrl = res.spreadsheetUrl;
+
+          if (res.changed && Array.isArray(res.employees)) {
+            const hadPreviousData = Boolean(lastCloudHash);
+            lastCloudHash = res.hash || '';
+            employeeDatabase = res.employees;
+            saveLocalCacheProfiles(employeeDatabase);
+
+            if (currentSelectedProfileId) {
+              const updatedFromSheet = employeeDatabase.find((p) => p.id === currentSelectedProfileId);
+              if (updatedFromSheet) {
+                const currentForm = collectProfileFromForm();
+                if (areProfilesDifferent(currentForm, updatedFromSheet)) {
+                  suppressAutoSave = true;
+                  applyProfileToForm(updatedFromSheet);
+                  syncPreview();
+                  suppressAutoSave = false;
+                  showToast(`🔄 Perubahan "${updatedFromSheet.nama || updatedFromSheet.nip}" dari Spreadsheet otomatis disinkronkan!`, 'success');
+                }
+              } else {
+                currentSelectedProfileId = '';
+                localStorage.removeItem(LAST_PROFILE_ID_KEY);
+                showToast('ℹ️ Profil pegawai yang dipilih telah dihapus di Spreadsheet.', 'info');
+              }
+            } else if (hadPreviousData) {
+              showToast(`🔄 Database diperbarui dari Spreadsheet (${employeeDatabase.length} pegawai).`, 'info');
+            }
+
+            renderProfileSelector(currentSelectedProfileId);
+          }
+
+          updateCloudStatusUI('connected', `☁️ Sinkron 2 Arah Aktif (${employeeDatabase.length} pegawai)`, res.spreadsheetUrl || cloudSpreadsheetUrl);
+        }
+      } catch (err) {
+        updateCloudStatusUI('offline', 'Koneksi terganggu, mencoba ulang...');
+      } finally {
+        isPollingCloud = false;
+      }
+    }
+
+    function checkLocalMigrationCandidate() {
+      const banner = $('local-migration-banner');
+      if (!banner || !isCloudConnected) return;
+      const localList = getLocalCachedProfiles();
+      if (localList.length === 0) return banner.classList.add('hidden');
+
+      const unsynced = localList.filter((loc) => {
+        const locNip = (loc.nip || '').replace(/\s+/g, '').toLowerCase();
+        const locNama = (loc.nama || '').trim().toLowerCase();
+        return !employeeDatabase.some((cld) => {
+          const cldNip = (cld.nip || '').replace(/\s+/g, '').toLowerCase();
+          const cldNama = (cld.nama || '').trim().toLowerCase();
+          return (locNip && cldNip) ? locNip === cldNip : (locNama && cldNama && locNama === cldNama);
+        });
+      });
+
+      if (unsynced.length > 0) {
+        $('local-migration-text').textContent = `Ada ${unsynced.length} profil lama di browser ini yang belum masuk ke Sheet.`;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    async function migrateLocalProfilesToCloud() {
+      if (!hasCloudBackend()) return openApiConfigModal();
+      const localList = getLocalCachedProfiles();
+      if (localList.length === 0) return;
+
+      showToast('Mengunggah profil lokal ke Google Sheets...', 'info');
+      try {
+        const res = await callCloudApi('bulkImport', { profiles: localList }, 'POST');
+        if (res && res.success) {
+          employeeDatabase = res.employees || [];
+          if (res.hash) lastCloudHash = res.hash;
+          saveLocalCacheProfiles(employeeDatabase);
+          updateCloudStatusUI('connected', `☁️ Sinkron 2 Arah Aktif (${employeeDatabase.length} pegawai)`, res.spreadsheetUrl || cloudSpreadsheetUrl);
+          renderProfileSelector(currentSelectedProfileId);
+          $('local-migration-banner')?.classList.add('hidden');
+          showToast('Seluruh profil berhasil disinkronkan ke Google Sheets!', 'success');
+        } else {
+          showToast(res?.message || 'Gagal migrasi data.', 'error');
+        }
+      } catch (err) {
+        showToast('Error migrasi Cloud: ' + err.message, 'error');
+      }
+    }
+
+    function renderProfileSelector(selectedId = '') {
+      const selectEl = $('select-saved-profile');
+      const searchVal = ($('inp-search-profile')?.value || '').trim().toLowerCase();
+      if (!selectEl) return;
+
+      $('btn-clear-search').classList.toggle('hidden', !searchVal);
+      $('profile-count-badge').textContent = `${employeeDatabase.length} pegawai`;
+
+      const filtered = searchVal
+        ? employeeDatabase.filter((p) => `${p.nama} ${p.nip} ${p.unitKerja} ${p.jabatan}`.toLowerCase().includes(searchVal))
+        : employeeDatabase;
+
+      selectEl.innerHTML = '';
+      if (employeeDatabase.length === 0) {
+        selectEl.innerHTML = '<option value="">— Belum ada data pegawai tersimpan —</option>';
+        $('btn-delete-profile').classList.add('hidden');
+        return;
+      }
+
+      const defaultOpt = document.createElement('option');
+      defaultOpt.value = '';
+      defaultOpt.textContent = searchVal
+        ? `— Hasil Cari (${filtered.length} dari ${employeeDatabase.length} pegawai) —`
+        : `— Pilih Nama Pegawai (${employeeDatabase.length} tersimpan) —`;
+      selectEl.appendChild(defaultOpt);
+
+      filtered.forEach((p) => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = `${p.nama || 'Tanpa Nama'}${p.nip ? ` (${p.nip})` : ''}${p.unitKerja ? ` • ${p.unitKerja}` : ''}`;
+        selectEl.appendChild(opt);
+      });
+
+      const newOpt = document.createElement('option');
+      newOpt.value = '__new__';
+      newOpt.textContent = '+ Input Pegawai Baru (Kosongkan Data)';
+      selectEl.appendChild(newOpt);
+
+      selectEl.value = (selectedId && filtered.some((p) => p.id === selectedId)) ? selectedId : '';
+      $('btn-delete-profile').classList.toggle('hidden', !(selectedId && employeeDatabase.some((p) => p.id === selectedId)));
+    }
+
+    function clearProfileSearch() {
+      $('inp-search-profile').value = '';
+      renderProfileSelector(currentSelectedProfileId);
+    }
+
+    function applyProfileToForm(data) {
+      if (!data) return;
+      $('inp-nama').value = data.nama || '';
+      $('inp-id-mode').value = data.idMode || 'nip_nik';
+      $('inp-nip').value = data.nip || '';
+      $('inp-jabatan').value = data.jabatan || '';
+      $('inp-masa-kerja').value = data.masaKerja || '';
+      $('inp-unit-kerja').value = data.unitKerja || '';
+      $('inp-alamat').value = data.alamat || '';
+      $('inp-telepon').value = data.telepon || '';
+      $('inp-n2-sisa').value = data.n2Sisa || '';
+      $('inp-n2-ket').value = data.n2Ket || '';
+      $('inp-n1-sisa').value = data.n1Sisa || '';
+      $('inp-n1-ket').value = data.n1Ket || '';
+      $('inp-n0-sisa').value = data.n0Sisa || '';
+      $('inp-n0-ket').value = data.n0Ket || '';
+
+      document.querySelector(`input[name="atasan_mode"][value="${data.atasanMode === 'manual' ? 'manual' : 'default'}"]`).checked = true;
+      $('inp-atasan-jabatan').value = data.atasanJabatan || '';
+      $('inp-atasan-nama').value = data.atasanNama || '';
+      $('inp-atasan-nip').value = data.atasanNip || '';
+
+      document.querySelector(`input[name="pejabat_mode"][value="${data.pejabatMode === 'manual' ? 'manual' : 'default'}"]`).checked = true;
+      $('inp-pejabat-jabatan').value = data.pejabatJabatan || '';
+      $('inp-pejabat-nama').value = data.pejabatNama || '';
+      $('inp-pejabat-nip').value = data.pejabatNip || '';
+    }
+
+    function handleProfileSelect(selectedValue) {
+      if (autoSaveDebounceTimer) {
+        clearTimeout(autoSaveDebounceTimer);
+        autoSaveDebounceTimer = null;
+      }
+      hasPendingLocalChanges = false;
+
+      if (!selectedValue) {
+        currentSelectedProfileId = '';
+        localStorage.removeItem(LAST_PROFILE_ID_KEY);
+        renderProfileSelector('');
+        return;
+      }
+
+      if (selectedValue === '__new__') {
+        suppressAutoSave = true;
+        currentSelectedProfileId = '';
+        ['inp-nama','inp-nip','inp-jabatan','inp-masa-kerja','inp-unit-kerja','inp-alamat','inp-telepon','inp-n2-sisa','inp-n2-ket','inp-n1-sisa','inp-n1-ket','inp-n0-sisa','inp-n0-ket']
+          .forEach(id => { $(id).value = ''; });
+        $('inp-id-mode').value = 'nip_nik';
+        localStorage.removeItem(LAST_PROFILE_ID_KEY);
+        renderProfileSelector('');
+        syncPreview();
+        suppressAutoSave = false;
+        showToast('Form biodata dikosongkan. Ketik data baru untuk simpan otomatis ke Sheet.', 'info');
+        return;
+      }
+
+      const found = employeeDatabase.find((p) => p.id === selectedValue);
+      if (!found) return renderProfileSelector('');
+
+      suppressAutoSave = true;
+      currentSelectedProfileId = found.id;
+      applyProfileToForm(found);
+      localStorage.setItem(LAST_PROFILE_ID_KEY, found.id);
+      renderProfileSelector(found.id);
+      syncPreview();
+      suppressAutoSave = false;
+      showToast(`Data "${found.nama || found.nip}" berhasil dimuat!`, 'success');
+    }
+
+    async function saveEmployeeProfile(options = {}) {
+      const { silent = false, isAutoSave = false } = options;
+
+      if (autoSaveDebounceTimer) {
+        clearTimeout(autoSaveDebounceTimer);
+        autoSaveDebounceTimer = null;
+      }
+
+      const profileData = collectProfileFromForm();
+      if (!profileData.nama && !profileData.nip) {
+        hasPendingLocalChanges = false;
+        if (!silent) showToast('Isi minimal Nama atau NIP/NIK terlebih dahulu.', 'warning');
+        return;
+      }
+
+      if (hasCloudBackend()) {
+        if (isSavingToCloud) return;
+        isSavingToCloud = true;
+        updateCloudStatusUI('syncing', isAutoSave ? 'Auto-Sync ke Google Sheets...' : 'Menyimpan ke Google Sheets...');
+
+        if (!isAutoSave) {
+          $('btn-card-save-profile').disabled = true;
+          $('btn-card-save-profile').textContent = 'Menyimpan...';
+        }
+
+        try {
+          const res = await callCloudApi('saveEmployee', profileData, 'POST');
+          if (res && res.success) {
+            employeeDatabase = res.employees || [];
+            currentSelectedProfileId = res.savedId || currentSelectedProfileId;
+            if (res.hash) lastCloudHash = res.hash;
+            hasPendingLocalChanges = false;
+            saveLocalCacheProfiles(employeeDatabase);
+            if (currentSelectedProfileId) localStorage.setItem(LAST_PROFILE_ID_KEY, currentSelectedProfileId);
+            updateCloudStatusUI('connected', `☁️ Sinkron 2 Arah Aktif (${employeeDatabase.length} pegawai)`, res.spreadsheetUrl || cloudSpreadsheetUrl);
+            renderProfileSelector(currentSelectedProfileId);
+            if (!silent) {
+              showToast(res.message || 'Data pegawai tersimpan di Spreadsheet!', 'success');
+            }
+          } else {
+            updateCloudStatusUI('offline', 'Gagal menyimpan ke Spreadsheet');
+            if (!silent) showToast(res?.message || 'Gagal menyimpan ke Spreadsheet.', 'error');
+          }
+        } catch (err) {
+          updateCloudStatusUI('offline', 'Koneksi Spreadsheet gagal');
+          if (!silent) showToast('Koneksi Spreadsheet gagal: ' + err.message, 'error');
+        } finally {
+          isSavingToCloud = false;
+          if (!isAutoSave) {
+            $('btn-card-save-profile').disabled = false;
+            $('btn-card-save-profile').textContent = 'Simpan';
+          }
+        }
+      } else {
+        const savedId = currentSelectedProfileId || ('prof_' + Date.now());
+        const idx = employeeDatabase.findIndex((p) => p.id === savedId);
+        if (idx !== -1) employeeDatabase[idx] = { ...profileData, id: savedId };
+        else employeeDatabase.unshift({ ...profileData, id: savedId });
+        currentSelectedProfileId = savedId;
+        hasPendingLocalChanges = false;
+        saveLocalCacheProfiles(employeeDatabase);
+        renderProfileSelector(savedId);
+        if (!silent) showToast('Profil disimpan di browser. Atur URL API agar masuk Spreadsheet.', 'warning');
+      }
+    }
+
+    async function deleteSelectedProfile() {
+      const selectedId = currentSelectedProfileId || $('select-saved-profile')?.value;
+      if (!selectedId || selectedId === '__new__') return;
+      const target = employeeDatabase.find((p) => p.id === selectedId);
+      const label = target ? (target.nama || target.nip) : 'terpilih';
+
+      if (hasCloudBackend()) {
+        showToast(`Menghapus "${label}" dari Google Sheets...`, 'info');
+        isSavingToCloud = true;
+        try {
+          const res = await callCloudApi('deleteEmployee', { id: selectedId }, 'POST');
+          if (res && res.success) {
+            employeeDatabase = res.employees || [];
+            if (res.hash) lastCloudHash = res.hash;
+            currentSelectedProfileId = '';
+            hasPendingLocalChanges = false;
+            saveLocalCacheProfiles(employeeDatabase);
+            localStorage.removeItem(LAST_PROFILE_ID_KEY);
+            updateCloudStatusUI('connected', `☁️ Sinkron 2 Arah Aktif (${employeeDatabase.length} pegawai)`);
+            renderProfileSelector('');
+            showToast(`Profil "${label}" dihapus dari Google Sheets.`, 'info');
+          } else {
+            showToast(res?.message || 'Gagal menghapus data.', 'error');
+          }
+        } catch (err) {
+          showToast('Gagal menghapus: ' + err.message, 'error');
+        } finally {
+          isSavingToCloud = false;
+        }
+      } else {
+        employeeDatabase = employeeDatabase.filter((p) => p.id !== selectedId);
+        currentSelectedProfileId = '';
+        saveLocalCacheProfiles(employeeDatabase);
+        localStorage.removeItem(LAST_PROFILE_ID_KEY);
+        renderProfileSelector('');
+        showToast(`Profil "${label}" dihapus dari browser.`, 'info');
+      }
+    }
+
+    async function refreshCloudDatabase(isSilent = false) {
+      const iconEl = $('icon-refresh-cloud');
+      if (iconEl) iconEl.classList.add('animate-spin');
+
+      if (!hasCloudBackend()) {
+        if (iconEl) iconEl.classList.remove('animate-spin');
+        employeeDatabase = getLocalCachedProfiles();
+        updateCloudStatusUI('unconfigured', `Mode Lokal (${employeeDatabase.length} profil) — Hubungkan Spreadsheet`);
+        renderProfileSelector(currentSelectedProfileId);
+        return;
+      }
+
+      updateCloudStatusUI('syncing', 'Menyinkronkan dengan Google Sheets...');
+      try {
+        const res = await callCloudApi('getInitialAppData', { forceRefresh: true }, 'GET');
+        if (res && res.success) {
+          employeeDatabase = res.employees || [];
+          lastCloudHash = res.hash || '';
+          hasPendingLocalChanges = false;
+          updateCloudStatusUI('connected', `☁️ Sinkron 2 Arah Aktif (${employeeDatabase.length} pegawai)`, res.spreadsheetUrl || '');
+          checkLocalMigrationCandidate();
+
+          const targetId = currentSelectedProfileId || localStorage.getItem(LAST_PROFILE_ID_KEY) || '';
+          if (targetId) {
+            const found = employeeDatabase.find((p) => p.id === targetId);
+            if (found) {
+              suppressAutoSave = true;
+              currentSelectedProfileId = found.id;
+              applyProfileToForm(found);
+              syncPreview();
+              suppressAutoSave = false;
+            }
+          }
+          saveLocalCacheProfiles(employeeDatabase);
+          renderProfileSelector(currentSelectedProfileId);
+          startAutoSyncPolling();
+          if (!isSilent) showToast(`Sinkronisasi berhasil (${employeeDatabase.length} pegawai).`, 'success');
+        } else {
+          updateCloudStatusUI('offline', res?.message || 'Mode Offline (Cache Browser)');
+          if (!isSilent) showToast(res?.message || 'Gagal memuat database.', 'error');
+        }
+      } catch (err) {
+        updateCloudStatusUI('offline', 'Gagal terhubung ke Google Sheets');
+        if (!isSilent) showToast('Gagal terhubung ke Google Sheets: ' + err.message, 'error');
+      } finally {
+        if (iconEl) iconEl.classList.remove('animate-spin');
+      }
+    }
+
+    function restoreDefaultOfficials() {
+      document.querySelector('input[name="atasan_mode"][value="default"]').checked = true;
+      document.querySelector('input[name="pejabat_mode"][value="default"]').checked = true;
+      ['inp-atasan-jabatan','inp-atasan-nama','inp-atasan-nip','inp-pejabat-jabatan','inp-pejabat-nama','inp-pejabat-nip']
+        .forEach(id => { $(id).value = ''; });
+      syncPreview();
+      scheduleAutoSaveToSpreadsheet();
+      showToast('Pejabat dikembalikan ke Default RSUD Cengkareng.', 'info');
+    }
+
+    function fillSampleData() {
+      suppressAutoSave = true;
+      if (autoSaveDebounceTimer) {
+        clearTimeout(autoSaveDebounceTimer);
+        autoSaveDebounceTimer = null;
+      }
+      hasPendingLocalChanges = false;
+
+      const today = new Date();
+      const start = new Date(today); start.setDate(today.getDate() + 3);
+      const end = new Date(start); end.setDate(start.getDate() + 2);
+      const toISO = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+
+      currentSelectedProfileId = '';
+      renderProfileSelector('');
+      $('inp-tanggal-permohonan').value = getTodayISO();
+      $('inp-nomor-surat').value = '440/128/RSUDC/XII/2026';
+      $('inp-nama').value = 'Ns. Rina Kartika Sari, S.Kep';
+      $('inp-id-mode').value = 'nip_nik';
+      $('inp-nip').value = '199108142018032005';
+      $('inp-jabatan').value = 'Perawat Ahli Pertama';
+      $('inp-masa-kerja').value = '8 Tahun 8 Bulan';
+      $('inp-unit-kerja').value = 'Instalasi Gawat Darurat (IGD) / Keperawatan';
+
+      document.querySelector('input[name="jenis_cuti"][value="1"]').checked = true;
+      document.querySelector('input[name="cuti_tahunan_sub"][value="tahunan"]').checked = true;
+      $('inp-alasan').value = 'Keperluan keluarga menghadiri acara pernikahan saudara kandung di luar kota.';
+      document.querySelector('input[name="date_mode"][value="range"]').checked = true;
+      nonConsecutiveDates = [];
+      renderMultiDateChips();
+
+      $('inp-mulai').value = toISO(start);
+      $('inp-selesai').value = toISO(end);
+      document.querySelector('input[name="satuan_cuti"][value="Hari"]').checked = true;
+      calculateDurationFromDates();
+
+      $('inp-alamat').value = 'Jl. Daan Mogot KM 13 No. 28, RT 004/RW 002, Cengkareng Timur, Jakarta Barat';
+      $('inp-telepon').value = '0813-8845-2219';
+      $('inp-n2-sisa').value = '0'; $('inp-n2-ket').value = 'Habis';
+      $('inp-n1-sisa').value = '4'; $('inp-n1-ket').value = 'Sisa tahun lalu';
+      $('inp-n0-sisa').value = '12'; $('inp-n0-ket').value = 'Hak cuti berjalan';
+
+      syncPreview();
+      suppressAutoSave = false;
+      showToast('Contoh data diisikan (klik Simpan jika ingin memasukkannya ke Spreadsheet).', 'info');
+    }
+
+    function openResetModal() { $('reset-modal').classList.remove('hidden'); }
+    function closeResetModal() { $('reset-modal').classList.add('hidden'); }
+
+    function executeReset(resetAll) {
+      closeResetModal();
+      suppressAutoSave = true;
+      if (autoSaveDebounceTimer) {
+        clearTimeout(autoSaveDebounceTimer);
+        autoSaveDebounceTimer = null;
+      }
+      hasPendingLocalChanges = false;
+
+      $('inp-tanggal-permohonan').value = getTodayISO();
+      $('inp-nomor-surat').value = '';
+      document.querySelector('input[name="jenis_cuti"][value="1"]').checked = true;
+      document.querySelector('input[name="cuti_tahunan_sub"][value="tahunan"]').checked = true;
+      $('inp-alasan').value = '';
+      document.querySelector('input[name="date_mode"][value="range"]').checked = true;
+      nonConsecutiveDates = [];
+      renderMultiDateChips();
+      ['inp-mulai','inp-selesai','inp-lama','inp-cat-tahunan','inp-cat-besar','inp-cat-sakit','inp-cat-melahirkan','inp-cat-penting','inp-cat-cltn','inp-v7-status','inp-v7-alasan','inp-v8-status','inp-v8-alasan']
+        .forEach(id => { $(id).value = ''; });
+      document.querySelector('input[name="satuan_cuti"][value="Hari"]').checked = true;
+      $('date-warning').classList.add('hidden');
+      $('inp-sync-catatan-cuti').checked = true;
+
+      if (resetAll) {
+        ['inp-nama','inp-nip','inp-jabatan','inp-masa-kerja','inp-unit-kerja','inp-alamat','inp-telepon','inp-n2-sisa','inp-n2-ket','inp-n1-sisa','inp-n1-ket','inp-n0-sisa','inp-n0-ket']
+          .forEach(id => { $(id).value = ''; });
+        $('inp-id-mode').value = 'nip_nik';
+        currentSelectedProfileId = '';
+        localStorage.removeItem(LAST_PROFILE_ID_KEY);
+        renderProfileSelector('');
+        document.querySelector('input[name="atasan_mode"][value="default"]').checked = true;
+        document.querySelector('input[name="pejabat_mode"][value="default"]').checked = true;
+        ['inp-atasan-jabatan','inp-atasan-nama','inp-atasan-nip','inp-pejabat-jabatan','inp-pejabat-nama','inp-pejabat-nip']
+          .forEach(id => { $(id).value = ''; });
+        showToast('Seluruh isian formulir di-reset.', 'info');
+      } else {
+        showToast('Rincian cuti di-reset. Data pegawai dipertahankan.', 'info');
+      }
+      syncPreview();
+      suppressAutoSave = false;
+    }
+
+    async function logCutiHistoryToCloud() {
+      if (!hasCloudBackend() || !$('inp-auto-log-riwayat')?.checked) return;
+      const nama = $('inp-nama')?.value.trim() || '';
+      if (!nama) return;
+
+      const jenisVal = document.querySelector('input[name="jenis_cuti"]:checked')?.value || '1';
+      let jenisLabel = JENIS_CUTI_LIST.find(x => x.val === jenisVal)?.clean || 'Cuti';
+      if (jenisVal === '1') {
+        const sub = document.querySelector('input[name="cuti_tahunan_sub"]:checked')?.value || 'tahunan';
+        if (sub === 'tahunan') jenisLabel = 'Cuti Tahunan';
+        else if (sub === 'bersama') jenisLabel = 'Cuti Bersama';
+      }
+
+      const lamaVal = $('inp-lama')?.value.trim() || '';
+      const satuan = document.querySelector('input[name="satuan_cuti"]:checked')?.value || 'Hari';
+      const dateMode = document.querySelector('input[name="date_mode"]:checked')?.value || 'range';
+      const tanggalCutiText = dateMode === 'multiple'
+        ? formatNonConsecutiveDatesForDoc(nonConsecutiveDates)
+        : [formatIndonesianDate($('inp-mulai')?.value || ''), formatIndonesianDate($('inp-selesai')?.value || '')].filter(Boolean).join(' s.d. ');
+
+      try {
+        const res = await callCloudApi('simpanRiwayatCuti', {
+          tanggalPermohonan: formatIndonesianDate($('inp-tanggal-permohonan')?.value || ''),
+          nomorSurat: $('inp-nomor-surat')?.value.trim() || '',
+          nama,
+          nip: $('inp-nip')?.value.trim() || '',
+          jabatan: $('inp-jabatan')?.value.trim() || '',
+          masaKerja: $('inp-masa-kerja')?.value.trim() || '',
+          unitKerja: $('inp-unit-kerja')?.value.trim() || '',
+          jenisCuti: jenisLabel,
+          alasan: $('inp-alasan')?.value.trim() || '',
+          lamaCuti: lamaVal ? `${lamaVal} ${satuan}` : '',
+          tanggalCuti: tanggalCutiText,
+          alamat: $('inp-alamat')?.value.trim() || '',
+          telepon: $('inp-telepon')?.value.trim() || ''
+        }, 'POST');
+        if (res && res.success) {
+          showToast('Arsip pengajuan tercatat ke Google Sheets.', 'info');
+        }
+      } catch (e) {}
+    }
+
+    function printDocument() {
+      syncPreview();
+      updatePrintAutoFit();
+      if (hasPendingLocalChanges && autoSyncEnabled) {
+        saveEmployeeProfile({ silent: true, isAutoSave: true });
+      }
+      logCutiHistoryToCloud();
+      window.print();
+    }
+
+    function showToast(message, type = 'info') {
+      const container = $('toast-container');
+      if (!container) return;
+      const styles = {
+        success: 'bg-emerald-700 text-white border-emerald-600',
+        info: 'bg-slate-800 text-white border-slate-700',
+        warning: 'bg-amber-600 text-white border-amber-500',
+        error: 'bg-rose-700 text-white border-rose-600'
+      };
+      const toast = document.createElement('div');
+      toast.className = `toast-enter pointer-events-auto px-3.5 py-2.5 rounded-xl border shadow-lg text-xs font-medium ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 3200);
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      buildDynamicFormSections();
+      $('inp-tanggal-permohonan').value = getTodayISO();
+
+      const savedAutoSync = localStorage.getItem(AUTO_SYNC_PREF_KEY);
+      if (savedAutoSync !== null) {
+        autoSyncEnabled = savedAutoSync === 'true';
+      }
+      const savedPoll = parseInt(localStorage.getItem(POLL_INTERVAL_KEY) || '8000', 10);
+      if (savedPoll >= 3000) pollIntervalMs = savedPoll;
+
+      const autoSyncToggle = $('inp-auto-sync-toggle');
+      if (autoSyncToggle) {
+        autoSyncToggle.checked = autoSyncEnabled;
+        autoSyncToggle.addEventListener('change', () => {
+          autoSyncEnabled = autoSyncToggle.checked;
+          localStorage.setItem(AUTO_SYNC_PREF_KEY, String(autoSyncEnabled));
+          if (autoSyncEnabled) {
+            startAutoSyncPolling();
+            pollSpreadsheetChanges();
+            showToast('Auto-Sync 2 Arah diaktifkan.', 'success');
+          } else {
+            stopAutoSyncPolling();
+            if (autoSaveDebounceTimer) {
+              clearTimeout(autoSaveDebounceTimer);
+              autoSaveDebounceTimer = null;
+            }
+            showToast('Auto-Sync dijeda. Gunakan tombol Simpan / Refresh manual.', 'info');
+          }
+        });
+      }
+
+      const cached = getLocalCachedProfiles();
+      if (cached.length > 0) {
+        suppressAutoSave = true;
+        employeeDatabase = cached;
+        const active = employeeDatabase.find((p) => p.id === localStorage.getItem(LAST_PROFILE_ID_KEY));
+        if (active) { currentSelectedProfileId = active.id; applyProfileToForm(active); }
+        renderProfileSelector(currentSelectedProfileId);
+        suppressAutoSave = false;
+      }
+
+      // Resolusi otomatis konfigurasi multi-perangkat (Link Auto-Connect / GitHub / Vercel Env)
+      await initializeMultiDeviceConfig();
+      refreshCloudDatabase(true);
+
+      $('inp-search-profile')?.addEventListener('input', () => renderProfileSelector(currentSelectedProfileId));
+      $('inp-gas-api-url')?.addEventListener('input', refreshApiConfigModalUI);
+
+      $('form-panel').querySelectorAll('input, textarea, select').forEach((el) => {
+        if (['select-saved-profile', 'inp-multi-date-picker', 'inp-search-profile', 'inp-auto-sync-toggle'].includes(el.id)) return;
+        const handler = (ev) => {
+          const activeDateMode = document.querySelector('input[name="date_mode"]:checked')?.value || 'range';
+          if (el.name === 'date_mode') {
+            if (activeDateMode === 'multiple') {
+              $('date-warning').classList.add('hidden');
+              if (nonConsecutiveDates.length > 0) {
+                $('inp-lama').value = nonConsecutiveDates.length;
+                document.querySelector('input[name="satuan_cuti"][value="Hari"]').checked = true;
+              }
+            } else calculateDurationFromDates();
+          } else if (el.id === 'inp-mulai' || el.id === 'inp-selesai' || (el.name === 'satuan_cuti' && activeDateMode === 'range')) {
+            calculateDurationFromDates();
+          }
+          syncPreview();
+
+          if (ev.isTrusted && (PROFILE_FIELD_IDS.has(el.id) || PROFILE_RADIO_NAMES.has(el.name))) {
+            scheduleAutoSaveToSpreadsheet();
+          }
+        };
+        el.addEventListener('input', handler);
+        el.addEventListener('change', handler);
+      });
+
+      $('inp-multi-date-picker')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); addNonConsecutiveDate(); }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          pollSpreadsheetChanges();
+        }
+      });
+      window.addEventListener('focus', () => pollSpreadsheetChanges());
+
+      window.addEventListener('resize', () => { switchMobileTab(activeMobileTab, false); schedulePreviewLayout(); });
+      window.addEventListener('beforeprint', updatePrintAutoFit);
+      window.addEventListener('afterprint', schedulePreviewLayout);
+      $('reset-modal').addEventListener('click', (e) => { if (e.target.id === 'reset-modal') closeResetModal(); });
+      $('api-config-modal').addEventListener('click', (e) => { if (e.target.id === 'api-config-modal') closeApiConfigModal(); });
+
+      renderMultiDateChips();
+      syncPreview();
+      switchMobileTab('form', false);
+    });
+  </script>
+</body>
+</html>
